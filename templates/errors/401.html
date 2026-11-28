@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso no autorizado</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .error-card {
+            background: white;
+            padding: 36px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 420px;
+            margin: 20px;
+            box-shadow: 0 6px 24px #00000012;
+        }
+
+        h1 {
+            font-size: 26px;
+        }
+
+        p {
+            line-height: 1.6;
+            color: #5f6b76;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #3157a4;
+            color: white;
+            text-decoration: none;
+        }
+
+        a:hover {
+            background: #244580;
+        }
+    </style>
+</head>
+<body>
+    <main class="error-card">
+        <h1>Acceso no autorizado</h1>
+        <p>
+            No has iniciado sesión o no tienes permiso
+            para acceder a esta página.
+        </p>
+        <a href="{{ url_for('index') }}">Volver al inicio</a>
+    </main>
+</body>
+</html>
