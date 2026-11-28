@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("form-crear-categoria");
     const inputImagenes = document.getElementById("imagenes-tarjetas");
@@ -9,12 +8,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const metadata = document.getElementById("tarjetas-metadata");
     const inputActiva = document.getElementById("activa");
     const estadoActual = document.getElementById("estado-actual");
+    const notificacion = document.getElementById("notificacion-crear-categoria");
+
+    const seleccionarTodas = document.getElementById(
+    "seleccionar-todas-tarjetas"
+        );
+
+        const botonEliminarSeleccionadas = document.getElementById(
+            "eliminar-tarjetas-seleccionadas"
+        );
 
     const dificultades = {
         facil: document.getElementById("dificultad-facil"),
         media: document.getElementById("dificultad-media"),
         dificil: document.getElementById("dificultad-dificil")
     };
+
 
     if (
         !form ||
@@ -25,13 +34,38 @@ document.addEventListener("DOMContentLoaded", () => {
         !mensaje ||
         !metadata ||
         !inputActiva ||
-        !estadoActual
+        !estadoActual ||
+        !notificacion ||
+        !seleccionarTodas ||
+        !botonEliminarSeleccionadas
     ) {
         return;
     }
 
+
     const MAX_TARJETAS = 50;
     const TARJETAS_POR_DIFICULTAD = 9;
+
+    let temporizadorNotificacion;
+
+    function mostrarNotificacion(texto) {
+        clearTimeout(temporizadorNotificacion);
+
+        notificacion.textContent = texto;
+        notificacion.hidden = false;
+
+        // Llevar la notificación a la vista.
+        notificacion.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        // Ocultarla después de 5 segundos.
+        temporizadorNotificacion = setTimeout(() => {
+            notificacion.hidden = true;
+            notificacion.textContent = "";
+        }, 5000);
+    }
 
     let tarjetas = [];
     let portadaIndex = null;
@@ -95,6 +129,22 @@ document.addEventListener("DOMContentLoaded", () => {
         tarjetas.forEach((tarjeta, index) => {
             const article = document.createElement("article");
             article.className = "pareja-tarjeta tarjeta-nueva";
+
+            const seleccion = document.createElement("input");
+            seleccion.type = "checkbox";
+            seleccion.className = "checkbox-pareja";
+            seleccion.checked = Boolean(tarjeta.seleccionada);
+            seleccion.setAttribute(
+                "aria-label",
+                `Seleccionar tarjeta ${tarjeta.nombre || index + 1}`
+            );
+
+            seleccion.addEventListener("change", () => {
+                tarjeta.seleccionada = seleccion.checked;
+                actualizarSeleccion();
+            });
+
+            article.appendChild(seleccion);
 
             const imagen = document.createElement("img");
             imagen.className = "pareja-imagen";
@@ -183,22 +233,35 @@ document.addEventListener("DOMContentLoaded", () => {
         contador.textContent = tarjetas.length;
         contadorResumen.textContent = tarjetas.length;
 
-        mensaje.textContent = tarjetas.length
-            ? `Tienes ${tarjetas.length} tarjeta(s) preparadas.`
-            : "Todavía no has seleccionado imágenes.";
+        mensaje.textContent = tarjetas.length === 0
+            ? "Todavía no has seleccionado imágenes."
+            : "";
 
         actualizarEstadoYDificultades();
         actualizarMetadata();
+        actualizarSeleccion();
+    }
+
+    function actualizarSeleccion() {
+        const seleccionadas = tarjetas.filter(
+            tarjeta => tarjeta.seleccionada
+        ).length;
+
+        botonEliminarSeleccionadas.disabled = seleccionadas === 0;
+
+        seleccionarTodas.checked =
+            tarjetas.length > 0 &&
+            seleccionadas === tarjetas.length;
+
+        seleccionarTodas.indeterminate =
+            seleccionadas > 0 &&
+            seleccionadas < tarjetas.length;
     }
 
     inputImagenes.addEventListener("change", () => {
         const archivos = Array.from(inputImagenes.files || []);
         const disponibles = MAX_TARJETAS - tarjetas.length;
-
-        if (archivos.length > disponibles) {
-            mensaje.textContent =
-                `Solo puedes agregar ${disponibles} tarjeta(s) más.`;
-        }
+        const cantidadAgregada = Math.min(archivos.length, disponibles);
 
         archivos.slice(0, disponibles).forEach(file => {
             tarjetas.push({
@@ -210,7 +273,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
         inputImagenes.value = "";
         renderizarTarjetas();
+
+        if (archivos.length > disponibles) {
+            if (cantidadAgregada === 0) {
+                mostrarNotificacion(
+                    "Ya alcanzaste el límite de 50 tarjetas. " +
+                    "No se agregaron las imágenes seleccionadas."
+                );
+            } else {
+                mostrarNotificacion(
+                    `Solo se agregaron ${cantidadAgregada} imágenes. ` +
+                    "El límite es de 50 tarjetas."
+                );
+            }
+        } else {
+            clearTimeout(temporizadorNotificacion);
+            notificacion.hidden = true;
+            notificacion.textContent = "";
+        }
     });
+
 
     form.addEventListener("submit", event => {
         const nombreCategoria = document
@@ -253,5 +335,58 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+
+    seleccionarTodas.addEventListener("change", () => {
+        tarjetas.forEach(tarjeta => {
+            tarjeta.seleccionada = seleccionarTodas.checked;
+        });
+
+        renderizarTarjetas();
+    });
+
+    botonEliminarSeleccionadas.addEventListener("click", () => {
+        const seleccionadas = tarjetas.filter(
+            tarjeta => tarjeta.seleccionada
+        ).length;
+
+        if (seleccionadas === 0) return;
+
+        const confirmar = window.confirm(
+            `¿Quieres quitar ${seleccionadas} tarjeta(s) seleccionada(s)?`
+        );
+
+        if (!confirmar) return;
+
+        const indicesEliminados = [];
+
+        tarjetas.forEach((tarjeta, index) => {
+            if (tarjeta.seleccionada) {
+                indicesEliminados.push(index);
+
+                if (tarjeta.previewUrl) {
+                    URL.revokeObjectURL(tarjeta.previewUrl);
+                }
+            }
+        });
+
+        tarjetas = tarjetas.filter(
+            tarjeta => !tarjeta.seleccionada
+        );
+
+        if (
+            portadaIndex !== null &&
+            indicesEliminados.includes(portadaIndex)
+        ) {
+            portadaIndex = null;
+        } else if (portadaIndex !== null) {
+            portadaIndex -= indicesEliminados.filter(
+                index => index < portadaIndex
+            ).length;
+        }
+
+        renderizarTarjetas();
+    });
+
     renderizarTarjetas();
 });
+

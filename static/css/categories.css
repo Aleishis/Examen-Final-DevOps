@@ -1038,3 +1038,46 @@ width: 100%;
     font-weight: 600;
 }
 
+.notificacion-categoria {
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border: 1px solid #e0a23b;
+    border-radius: 8px;
+    background-color: #fff4d6;
+    color: #704b00;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.notificacion-categoria[hidden] {
+    display: none;
+}
+
+.seleccion-tarjetas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.seleccion-tarjetas label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.seleccion-tarjetas input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #4f46e5;
+}
+
+.seleccion-tarjetas button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

@@ -21,7 +21,7 @@ app.config.update(
     UPLOAD_FOLDER=os.getenv(
         "UPLOAD_FOLDER", os.path.join(app.root_path, "static", "uploads")
     ),
-    MAX_CONTENT_LENGTH=5 * 1024 * 1024,  # 5 MB por imagen subida
+    MAX_CONTENT_LENGTH=32 * 1024 * 1024,  # 32 MB por solicitud
 )
 
 db.init_app(app)

@@ -45,6 +45,12 @@
 <div class="encabezado">
     <div>
         {% if modo == "crear" %}
+                <div id="notificacion-crear-categoria"
+                    class="notificacion-categoria"
+                    role="status"
+                    aria-live="polite"
+                    hidden>
+                </div>
             <h1>Nueva categoría</h1>
             <p class="texto-informacion">Crea una categoría para tu memorama.                         
                 Se activará automáticamente cuando
@@ -193,6 +199,20 @@
                     Tarjetas seleccionadas:
                     <strong id="resumen-contador-tarjetas">0</strong> / 50
                 </p>
+
+                <div class="seleccion-tarjetas">
+                    <label>
+                        <input type="checkbox" id="seleccionar-todas-tarjetas">
+                        Seleccionar todas
+                    </label>
+
+                    <button type="button"
+                            id="eliminar-tarjetas-seleccionadas"
+                            class="boton boton-eliminar"
+                            disabled>
+                        Quitar seleccionadas
+                    </button>
+                </div>
 
                 <div id="rejilla-tarjetas-nuevas"
                     class="parejas-rejilla"></div>
