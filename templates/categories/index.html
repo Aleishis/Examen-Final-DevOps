@@ -110,7 +110,7 @@
 
         <button
             class="boton boton-eliminar"
-            type="submit"
+            type="button"
             disabled
         >
             Borrar categorías (0)
@@ -182,6 +182,31 @@
     {% endif %}
 
 </form>
+
+<dialog
+    class="dialogo-confirmacion"
+    id="dialogo-eliminar-categorias"
+    aria-labelledby="titulo-dialogo-eliminar"
+    aria-describedby="mensaje-dialogo-eliminar"
+>
+    <h2 id="titulo-dialogo-eliminar">Confirmar eliminación</h2>
+    <p id="mensaje-dialogo-eliminar">
+        ¿Confirmas que quieres eliminar las categorías seleccionadas?
+        Esta acción no se puede deshacer.
+    </p>
+    <div class="acciones-dialogo">
+        <button class="boton" id="cancelar-eliminacion" type="button">
+            Cancelar
+        </button>
+        <button
+            class="boton boton-eliminar"
+            type="submit"
+            form="form-eliminar-categorias"
+        >
+            Eliminar
+        </button>
+    </div>
+</dialog>
 
 </div>
 

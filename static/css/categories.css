@@ -816,6 +816,30 @@ width: 100%;
     border-color: #fde68a;
 }
 
+.dialogo-confirmacion {
+    width: min(440px, calc(100% - 32px));
+    padding: 24px;
+    border: 1px solid #e2e3eb;
+    border-radius: 12px;
+    color: #252538;
+    box-shadow: 0 12px 36px rgb(0 0 0 / 20%);
+}
+
+.dialogo-confirmacion::backdrop {
+    background: rgb(37 37 56 / 55%);
+}
+
+.dialogo-confirmacion h2 {
+    margin-top: 0;
+}
+
+.acciones-dialogo {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
 
 /* ==========================================
    Colores de las dificultades

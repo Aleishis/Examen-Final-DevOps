@@ -61,6 +61,10 @@ from categories import categories_bp
 
 app.register_blueprint(categories_bp)
 
+@app.errorhandler(401)
+def unauthorized(error):
+    return render_template("errors/401.html"), 401
+
 # --------------------------------------------------------------------------
 # Persona 4: Salas (lista, anfitrión, listos, eventos Socket.IO por sala)
 # --------------------------------------------------------------------------

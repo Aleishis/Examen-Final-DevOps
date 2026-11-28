@@ -19,6 +19,7 @@ from werkzeug.utils import secure_filename
 from extensions import db
 from models import Categoria, ParejaCarta
 from game_rules import obtener_dificultades
+from auth_utils import admin_required
 
 
 categories_bp = Blueprint(
@@ -79,6 +80,7 @@ def remove_unused_image(image_path):
 
 # List categories
 @categories_bp.route("/")
+@admin_required
 def index():
     Cover = aliased(ParejaCarta)
 
@@ -174,6 +176,7 @@ def index():
 
 # Delete selected categories
 @categories_bp.route("/eliminar", methods=["POST"])
+@admin_required
 def delete_selected():
     selected_ids = request.form.getlist("categoria_ids")
 
@@ -276,6 +279,7 @@ def delete_selected():
 
 # Show category details
 @categories_bp.route("/<int:categoria_id>")
+@admin_required
 def form(categoria_id):
     category = db.get_or_404(Categoria, categoria_id)
 
@@ -313,6 +317,7 @@ def form(categoria_id):
 
 # Create a category
 @categories_bp.route("/nueva", methods=["GET", "POST"])
+@admin_required
 def create():
     def render_create_page(error=None, status=200):
         return render_template(
@@ -516,6 +521,7 @@ def create():
     )
 
 @categories_bp.route("/<int:categoria_id>/editar", methods=["GET", "POST"])
+@admin_required
 def edit(categoria_id):
     category = db.get_or_404(Categoria, categoria_id)
 

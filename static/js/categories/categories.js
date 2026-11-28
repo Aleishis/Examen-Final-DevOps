@@ -6,6 +6,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const casillas = document.querySelectorAll(".seleccion-categoria");
     const botonEliminar = document.querySelector(".boton-eliminar");
+    const dialogoEliminar = document.getElementById(
+        "dialogo-eliminar-categorias"
+    );
+    const mensajeDialogoEliminar = document.getElementById(
+        "mensaje-dialogo-eliminar"
+    );
+    const cancelarEliminacion = document.getElementById(
+        "cancelar-eliminacion"
+    );
 
     if (casillas.length > 0 && botonEliminar) {
 
@@ -23,6 +32,32 @@ document.addEventListener("DOMContentLoaded", () => {
         casillas.forEach(casilla => {
             casilla.addEventListener("change", actualizarSeleccion);
         });
+
+        if (dialogoEliminar && mensajeDialogoEliminar) {
+            botonEliminar.addEventListener("click", () => {
+                const seleccionadas = document.querySelectorAll(
+                    ".seleccion-categoria:checked"
+                ).length;
+
+                if (seleccionadas === 0) {
+                    return;
+                }
+
+                const categoria = seleccionadas === 1
+                    ? "categoría seleccionada"
+                    : "categorías seleccionadas";
+
+                mensajeDialogoEliminar.textContent =
+                    `¿Confirmas que quieres eliminar ${seleccionadas} ` +
+                    `${categoria}? Esta acción no se puede deshacer.`;
+
+                dialogoEliminar.showModal();
+            });
+
+            cancelarEliminacion?.addEventListener("click", () => {
+                dialogoEliminar.close();
+            });
+        }
 
         actualizarSeleccion();
     }
