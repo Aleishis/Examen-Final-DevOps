@@ -1,4 +1,3 @@
-
 # -------------------------------------------------------------------
 # Importaciones
 # -------------------------------------------------------------------
@@ -20,6 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from extensions import db
+from game import iniciar_partida_en_memoria
 from models import Sala, SalaJugador, Categoria, Usuario
 
 from room_events import emitir_actualizacion_sala
@@ -214,6 +214,9 @@ def ver_sala(sala_id):
 
     if sala is None:
         return "La sala solicitada no existe.", 404
+
+    if sala.estado == "en_curso":
+        return redirect(url_for("game.ver_juego", sala_id=sala.id))
 
     # Obtener los jugadores registrados en la sala.
     participaciones = (
@@ -706,54 +709,45 @@ def actualizar_estado_listo(sala_id):
             sala_id
         )
 
-        participacion_usuario = next(
+        participacion = next(
             (
-                participacion
-                for participacion in participaciones
-                if participacion.usuario_id == usuario_id
+                jugador
+                for jugador in participaciones
+                if jugador.usuario_id == usuario_id
             ),
             None
         )
 
-        if participacion_usuario is None:
+        if participacion is None:
             db.session.rollback()
             return respuesta_error(
                 "No perteneces a esta sala.",
-                403
+                404
             )
 
-        if len(participaciones) != 2:
-            db.session.rollback()
-            return respuesta_error(
-                "Se necesitan dos jugadores para marcar "
-                "la sala como lista.",
-                409
-            )
+        participacion.listo = nuevo_estado
+        db.session.flush()
 
-        participacion_usuario.listo = nuevo_estado
-
-        todos_listos = all(
-            participacion.listo
-            for participacion in participaciones
+        todos_listos = (
+            len(participaciones) == 2
+            and all(jugador.listo for jugador in participaciones)
         )
 
-        db.session.commit()
+        if todos_listos:
+            sala.estado = "en_curso"
+            db.session.flush()
+            iniciar_partida_en_memoria(sala_id)
+        else:
+            db.session.commit()
 
-        # Notificar los cambios en la preparacion.
         emitir_actualizacion_sala(sala_id)
-
-        mensaje = (
-            "Ambos jugadores estan listos. "
-            "La sala esta preparada para comenzar."
-            if todos_listos
-            else "Tu estado de preparacion se actualizo correctamente."
-        )
 
         return jsonify({
             "ok": True,
-            "mensaje": mensaje,
-            "listo": nuevo_estado,
-            "todos_listos": todos_listos
+            "mensaje": "Estado actualizado correctamente.",
+            "listo": participacion.listo,
+            "todos_listos": todos_listos,
+            "estado": sala.estado
         }), 200
 
     except IntegrityError:
@@ -765,11 +759,11 @@ def actualizar_estado_listo(sala_id):
 
 
 # -------------------------------------------------------------------
-# Actividad 4: Seleccion de categoria y dificultad
+# Actividad 3: Configuracion de categoria y dificultad
 # -------------------------------------------------------------------
 
 @rooms_bp.route(
-    "/salas/<int:sala_id>/configuracion",
+    "/salas/<int:sala_id>/configurar",
     methods=["POST"]
 )
 def actualizar_configuracion(sala_id):
@@ -782,54 +776,17 @@ def actualizar_configuracion(sala_id):
             401
         )
 
-    datos = request.get_json(silent=True)
+    datos = request.get_json(silent=True) or {}
 
-    if not isinstance(datos, dict):
+    try:
+        categoria_id = int(datos.get("categoria_id"))
+    except (TypeError, ValueError):
         return respuesta_error(
-            "Debes proporcionar la configuracion.",
-            400
-        )
-
-    # Validar el identificador de la categoria.
-    categoria_recibida = datos.get("categoria_id")
-
-    if isinstance(categoria_recibida, bool):
-        return respuesta_error(
-            "El identificador de la categoria no es valido.",
-            400
-        )
-
-    if isinstance(categoria_recibida, int):
-        categoria_id = categoria_recibida
-
-    elif (
-        isinstance(categoria_recibida, str)
-        and categoria_recibida.strip().isdigit()
-    ):
-        categoria_id = int(categoria_recibida.strip())
-
-    else:
-        return respuesta_error(
-            "El identificador de la categoria no es valido.",
+            "Debes seleccionar una categoria valida.",
             400
         )
 
     dificultad = datos.get("dificultad")
-
-    dificultades_validas = {
-        "facil",
-        "media",
-        "dificil"
-    }
-
-    if (
-        not isinstance(dificultad, str)
-        or dificultad not in dificultades_validas
-    ):
-        return respuesta_error(
-            "La dificultad seleccionada no es valida.",
-            400
-        )
 
     try:
         sala = obtener_sala_bloqueada(sala_id)
@@ -844,111 +801,57 @@ def actualizar_configuracion(sala_id):
         if sala.estado == "en_curso":
             db.session.rollback()
             return respuesta_error(
-                "No puedes modificar una partida que ya esta en curso.",
+                "No puedes modificar la configuracion durante la partida.",
                 409
             )
 
         if sala.anfitrion_id != usuario_id:
             db.session.rollback()
             return respuesta_error(
-                "Solamente el anfitrion puede cambiar "
-                "la categoria y dificultad.",
+                "Solamente el anfitrion puede configurar la sala.",
                 403
             )
 
-        participaciones = obtener_participantes_bloqueados(
-            sala_id
-        )
+        categoria = db.session.get(Categoria, categoria_id)
 
-        anfitrion_pertenece = any(
-            jugador.usuario_id == usuario_id
-            for jugador in participaciones
-        )
-
-        if not anfitrion_pertenece:
-            db.session.rollback()
-            return respuesta_error(
-                "No perteneces a esta sala.",
-                403
-            )
-
-        categoria = db.session.get(
-            Categoria,
-            categoria_id
-        )
-
-        if categoria is None:
-            db.session.rollback()
-            return respuesta_error(
-                "La categoria seleccionada no existe.",
-                404
-            )
-
-        if not categoria.activa:
+        if categoria is None or not categoria.activa:
             db.session.rollback()
             return respuesta_error(
                 "La categoria seleccionada no esta disponible.",
-                409
+                404
             )
 
-        cantidad_pares = contar_parejas_categoria(
-            categoria_id
-        )
+        cantidad_pares = contar_parejas_categoria(categoria_id)
+        dificultades_validas = obtener_dificultades(cantidad_pares)
 
-        dificultades_disponibles = obtener_dificultades(
-            cantidad_pares
-        )
-
-        if not dificultades_disponibles:
+        if dificultad not in dificultades_validas:
             db.session.rollback()
             return respuesta_error(
-                "La categoria no tiene suficientes parejas "
-                "para iniciar una partida.",
-                409
-            )
-
-        if dificultad not in dificultades_disponibles:
-            db.session.rollback()
-            return respuesta_error(
-                "La dificultad seleccionada no esta disponible "
-                "para esta categoria.",
+                "La dificultad seleccionada no es valida para esta categoria.",
                 400
             )
-
-        # Comprobar si realmente cambio la configuracion.
-        configuracion_modificada = (
-            sala.categoria_id != categoria_id
-            or sala.dificultad != dificultad
-        )
 
         sala.categoria_id = categoria_id
         sala.dificultad = dificultad
 
-        # Reiniciar preparacion solamente si hubo cambios.
-        if configuracion_modificada:
-            for jugador in participaciones:
-                jugador.listo = False
+        participaciones = obtener_participantes_bloqueados(sala_id)
+        for jugador in participaciones:
+            jugador.listo = False
 
         db.session.commit()
 
-        # Notificar un cambio real de configuracion.
-        if configuracion_modificada:
-            emitir_actualizacion_sala(sala_id)
+        emitir_actualizacion_sala(sala_id)
 
         return jsonify({
             "ok": True,
-            "mensaje": "La configuracion de la sala se actualizo correctamente.",
-            "categoria_id": categoria.id,
-            "categoria": categoria.nombre,
-            "cantidad_pares": cantidad_pares,
-            "dificultad": dificultad,
-            "dificultades_disponibles": dificultades_disponibles,
-            "configuracion_modificada": configuracion_modificada
+            "mensaje": "Configuracion de la sala actualizada.",
+            "categoria_id": categoria_id,
+            "dificultad": dificultad
         }), 200
 
     except IntegrityError:
         db.session.rollback()
         return respuesta_error(
-            "No fue posible actualizar la configuracion de la sala.",
+            "No fue posible guardar la configuracion.",
             409
         )

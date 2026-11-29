@@ -43,6 +43,11 @@ from room_events import registrar_eventos_salas
 
 registrar_eventos_salas(socketio)
 
+# test seb
+from game_events import game_bp, registrar_eventos_juego
+app.register_blueprint(game_bp)
+registrar_eventos_juego(socketio)
+
 # --------------------------------------------------------------------------
 # Rutas base / DevOps
 # --------------------------------------------------------------------------
