@@ -93,6 +93,9 @@ def unauthorized(error):
 # --------------------------------------------------------------------------
 # Persona 6: Usuarios, historial y estadísticas
 # --------------------------------------------------------------------------
+from auth import auth_bp  # noqa: E402
+
+app.register_blueprint(auth_bp)
 
 
 if __name__ == "__main__":
