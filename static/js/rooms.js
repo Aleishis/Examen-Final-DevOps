@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
 
     // Mostrar mensajes de respuesta en la pantalla.
@@ -78,28 +77,42 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         // Recibir actualizaciones de la sala.
-    socketSala.on("sala_actualizada", datos => {
+        socketSala.on("sala_actualizada", datos => {
 
-        if (Number(datos.sala_id) !== salaId) {
-            return;
-        }
+            const eventoSalaId = Number(
+                datos.sala_id ?? (datos.sala && datos.sala.id) ?? salaId
+            );
 
-        const usuarioActual = Number(
-            lobbyContainer.dataset.usuarioId
-        );
+            if (eventoSalaId !== salaId) {
+                return;
+            }
 
-        const sigueEnSala = datos.jugadores.some(
-            jugador => Number(jugador.id) === usuarioActual
-        );
+            const estadoSala = datos.estado || (datos.sala && datos.sala.estado);
+            const todosListos = Boolean(datos.todos_listos || datos.listos);
 
-        if (!sigueEnSala) {
-            window.location.assign("/salas");
-            return;
-        }
+            if (estadoSala === "en_curso" || todosListos) {
+                window.location.assign(`/salas/${salaId}/juego`);
+                return;
+            }
 
-        window.location.reload();
+            const usuarioActual = Number(
+                lobbyContainer.dataset.usuarioId
+            );
 
-    });
+            if (Array.isArray(datos.jugadores)) {
+                const sigueEnSala = datos.jugadores.some(
+                    jugador => Number(jugador.id) === usuarioActual
+                );
+
+                if (!sigueEnSala) {
+                    window.location.assign("/salas");
+                    return;
+                }
+            }
+
+            window.location.reload();
+
+        });
 
         // Mostrar errores de autorizacion o conexion.
         socketSala.on("error_sala", datos => {
@@ -127,7 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function actualizarVistaDespuesDeOperacion() {
 
         if (!socketSala || !socketSala.connected || !canalSalaUnido) {
-            actualizarVistaDespuesDeOperacion();
+            window.location.reload();
         }
 
     }
@@ -262,7 +275,6 @@ document.addEventListener("DOMContentLoaded", () => {
         actualizarDificultades();
 
     }
-
 
 
     // ---------------------------------------------------------------
@@ -417,6 +429,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     datos.mensaje,
                     false
                 );
+
+                if (datos.estado === "en_curso" || datos.todos_listos) {
+                    const salaIdActual = lobbyContainer
+                        ? Number(lobbyContainer.dataset.salaId)
+                        : null;
+                    if (salaIdActual) {
+                        window.location.assign(`/salas/${salaIdActual}/juego`);
+                        return;
+                    }
+                }
 
                 // Actualizar la pantalla para mostrar los cambios.
                 window.location.reload();

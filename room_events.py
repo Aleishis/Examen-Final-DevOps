@@ -1,4 +1,3 @@
-
 from flask import current_app, session
 from flask_socketio import emit, join_room
 from sqlalchemy import select
