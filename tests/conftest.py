@@ -9,7 +9,7 @@ import pytest  # noqa: E402
 
 from main import app as flask_app  # noqa: E402
 from main import socketio  # noqa: E402
-from extensions import db
+from extensions import db  # noqa: E402
 
 
 @pytest.fixture

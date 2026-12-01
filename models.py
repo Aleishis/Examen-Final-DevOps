@@ -10,9 +10,9 @@ class Usuario(db.Model):
     username = db.Column(db.String(20), nullable=False, unique=True)
     email = db.Column(db.String(255), nullable=False, unique=True)
     rol = db.Column(
-    db.String(20),
-    nullable=False,
-    server_default="jugador",
+        db.String(20),
+        nullable=False,
+        server_default="jugador",
     )
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(
@@ -33,14 +33,14 @@ class Categoria(db.Model):
         server_default=text("1"),
     )
     portada_id = db.Column(
-    db.Integer,
-    ForeignKey(
-        "parejas_cartas.id",
-        name="fk_categorias_portada",
-        ondelete="SET NULL",
-        onupdate="CASCADE",
-    ),
-    nullable=True,
+        db.Integer,
+        ForeignKey(
+            "parejas_cartas.id",
+            name="fk_categorias_portada",
+            ondelete="SET NULL",
+            onupdate="CASCADE",
+        ),
+        nullable=True,
     )
 
 
@@ -88,9 +88,9 @@ class Sala(db.Model):
         nullable=False,
     )
     dificultad = db.Column(
-    Enum("facil", "media", "dificil", name="dificultad_sala"),
-    nullable=False,
-    server_default=text("'facil'")
+        Enum("facil", "media", "dificil", name="dificultad_sala"),
+        nullable=False,
+        server_default=text("'facil'")
     )
     estado = db.Column(
         Enum(
@@ -129,8 +129,8 @@ class Partida(db.Model):
         nullable=False,
     )
     dificultad = db.Column(
-    Enum("facil", "media", "dificil", name="dificultad_partida"),
-    nullable=False,
+        Enum("facil", "media", "dificil", name="dificultad_partida"),
+        nullable=False,
     )
     jugador1_id = db.Column(
         db.Integer,
@@ -228,4 +228,3 @@ class SalaJugador(db.Model):
             name="uq_sala_jugador"
         ),
     )
-

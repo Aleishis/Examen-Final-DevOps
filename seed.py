@@ -182,7 +182,6 @@ def seed_database():
             # Guardar categorías y parejas antes de crear salas
             db.session.flush()
 
-
             # 2.5 Asignar portadas mediante el ID de una pareja
             PORTADAS = {
                 "Creepypastas": 15,
