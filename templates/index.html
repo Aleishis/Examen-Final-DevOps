@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Inicio — Memorama PvP{% endblock %}
@@ -54,4 +55,13 @@
       {% endif %}
     </section>
   {% endif %}
+
+<h1>Memorama PvP</h1>
+
+<p>Encuentra más pares que tu rival.</p>
+
+<a href="{{ url_for('rooms.listar_salas') }}">
+    Consultar salas
+</a>
+
 {% endblock %}

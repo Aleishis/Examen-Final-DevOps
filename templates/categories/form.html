@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% if modo == "crear" %}
+            Nueva categoría | Memorama
+        {% else %}
+            {{ categoria.nombre }} | Memorama
+        {% endif %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/categories.css') }}"
+    >
+</head>
+
+<body>
+<div class="contenedor">
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            <div class="mensajes" aria-live="polite">
+                {% for tipo, mensaje in mensajes %}
+                    <div
+                        class="mensaje mensaje-{{ tipo }}"
+                        role="status"
+                    >
+                        {{ mensaje }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <a class="boton boton-volver"
+       href="{{ url_for('categories.index') }}">
+        ← Volver a categorías
+    </a>
+
+
+<div class="encabezado">
+    <div>
+        {% if modo == "crear" %}
+                <div id="notificacion-crear-categoria"
+                    class="notificacion-categoria"
+                    role="status"
+                    aria-live="polite"
+                    hidden>
+                </div>
+            <h1>Nueva categoría</h1>
+            <p class="texto-informacion">Crea una categoría para tu memorama.                         
+                Se activará automáticamente cuando
+                tenga al menos una dificultad disponible.</p>
+        {% elif modo == "editar" %}
+            <h1>Editar categoría</h1>
+            <p class="texto-informacion">
+                Modifica los datos y administra sus tarjetas.
+            </p>
+        {% else %}
+            <h1>Detalles de la categoría</h1>
+            <p class="texto-informacion">
+                Consulta la información y las tarjetas registradas.
+            </p>
+        {% endif %}
+    </div>
+
+    {% if modo == "ver" %}
+        <a
+            class="boton boton-editar-categoria"
+            href="{{ url_for('categories.edit', categoria_id=categoria.id) }}"
+        >
+            <span aria-hidden="true">✏️</span>
+            Editar categoría
+        </a>
+    {% elif modo == "editar" %}
+        <div class="acciones-categoria">
+            <button
+                type="submit"
+                form="form-detalles-categoria"
+                class="boton boton-guardar-cambios"
+            >
+                <span aria-hidden="true">💾</span>
+                Guardar cambios
+            </button>
+
+            <a
+                class="boton boton-salir-edicion"
+                href="{{ url_for('categories.form', categoria_id=categoria.id) }}"
+            >
+                <span aria-hidden="true">↩</span>
+                Salir de modo edición
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+
+    {% if error %}
+        <div class="mensajes" role="alert">
+            <div class="mensaje mensaje-error">
+                {{ error }}
+            </div>
+        </div>
+    {% endif %}
+
+ 
+    {% if modo == "crear" %}
+
+    <form id="form-crear-categoria" method="POST"
+        enctype="multipart/form-data"
+        action="{{ url_for('categories.create') }}">
+
+        <section class="detalle-resumen">
+            <div class="detalle-info">
+                <h2>Información de la categoría</h2>
+
+                <div class="campo-nombre-categoria">
+                    <label for="nombre">Nombre de la categoría</label>
+                    <input id="nombre" type="text" name="nombre"
+                        maxlength="100" required>
+                </div>
+
+                <div class="opcion-activa">
+                    <p>
+                        <strong>Estado:</strong>
+                        <span id="estado-actual"
+                            class="estado-detalle inactiva">
+                            Inactiva
+                        </span>
+                    </p>
+
+                    <label class="switch">
+                        <input id="activa" type="checkbox"
+                        name="activa"
+                        aria-label="Estado de la categoría">
+                        <span class="switch-deslizador"></span>
+                    </label>
+                </div>
+
+                <p class="texto-informacion">
+                    La categoría se activará automáticamente cuando tenga
+                    al menos 9 tarjetas. El estado se actualizará al agregar
+                    o quitar imágenes.
+                </p>
+
+                <p>
+                    <strong>Tarjetas registradas:</strong>
+                    <span id="contador-tarjetas-nuevas">0</span> / 50
+                </p>
+
+                <h3>Dificultades disponibles</h3>
+                <div class="dificultades">
+                    <span id="dificultad-facil"
+                        class="dificultad dificultad-facil bloqueada">
+                        Fácil
+                    </span>
+                    <span id="dificultad-media"
+                        class="dificultad dificultad-media bloqueada">
+                        Medio
+                    </span>
+                    <span id="dificultad-dificil"
+                        class="dificultad dificultad-dificil bloqueada">
+                        Difícil
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <section class="detalle-resumen">
+            <div class="detalle-info">
+                <h2>Agregar tarjetas</h2>
+
+                <p class="texto-informacion">
+                    Selecciona las imágenes que formarán parte de la categoría.
+                    Puedes cambiar sus nombres, quitar tarjetas y elegir una
+                    portada antes de crearla.
+                </p>
+
+                <label for="imagenes-tarjetas">
+                    Imágenes de las tarjetas
+                </label>
+                <input id="imagenes-tarjetas"
+                    type="file"
+                    name="imagenes_tarjetas"
+                    accept=".png,.jpg,.jpeg,.webp,.gif"
+                    multiple>
+            </div>
+        </section>
+
+        <section class="detalle-resumen">
+            <div class="detalle-info">
+                <h2>Tarjetas de la categoría</h2>
+
+                <p>
+                    Tarjetas seleccionadas:
+                    <strong id="resumen-contador-tarjetas">0</strong> / 50
+                </p>
+
+                <div class="seleccion-tarjetas">
+                    <label>
+                        <input type="checkbox" id="seleccionar-todas-tarjetas">
+                        Seleccionar todas
+                    </label>
+
+                    <button type="button"
+                            id="eliminar-tarjetas-seleccionadas"
+                            class="boton boton-eliminar"
+                            disabled>
+                        Quitar seleccionadas
+                    </button>
+                </div>
+
+                <div id="rejilla-tarjetas-nuevas"
+                    class="parejas-rejilla"></div>
+
+                <p id="mensaje-tarjetas-nuevas" aria-live="polite">
+                    Todavía no has seleccionado imágenes.
+                </p>
+            </div>
+        </section>
+
+        <input type="hidden" id="tarjetas-metadata"
+            name="tarjetas_metadata" value="[]">
+
+        <div class="acciones-categoria">
+            <button type="submit"
+                    class="boton boton-guardar-cambios">
+                <span aria-hidden="true">💾</span>
+                Crear categoría
+            </button>
+        </div>
+    </form>
+
+    {% else %}
+
+
+        <section class="detalle-resumen">
+
+            {% if portada %}
+                <img
+                    class="detalle-portada"
+                    src="{{ url_for('static', filename=portada.imagen) }}"
+                    alt="Portada de {{ categoria.nombre }}"
+                >
+            {% else %}
+                <div class="sin-portada detalle-portada">
+                    Sin portada
+                </div>
+            {% endif %}
+
+ 
+            <div class="detalle-info">
+
+                {% if modo != "editar" %}
+                    <div class="cabecera-categoria">
+                        <h1>{{ categoria.nombre }}</h1>
+                    </div>
+                {% endif %}
+
+                {% if modo == "editar" %}
+                    <form
+                        id="form-detalles-categoria"
+                        method="POST"
+                        action="{{ url_for('categories.edit', categoria_id=categoria.id) }}"
+                    >
+                        <input type="hidden" name="action" value="save_details">
+
+                        <div class="campo-nombre-categoria">
+                            <label for="nombre">Nombre de la categoría</label>
+                            <input
+                                id="nombre"
+                                type="text"
+                                name="nombre"
+                                value="{{ categoria.nombre }}"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="opcion-activa">
+                            <p>
+                                <strong>Estado:</strong>
+                                <span
+                                    id="estado-actual"
+                                    class="estado-detalle {{ 'activa' if categoria.activa else 'inactiva' }}"
+                                >
+                                    {{ 'Activa' if categoria.activa else 'Inactiva' }}
+                                </span>
+                            </p>
+
+                            <label class="switch">
+                                <input
+                                    id="activa"
+                                    type="checkbox"
+                                    name="activa"
+                                    aria-label="Cambiar estado de la categoría"
+                                    {% if categoria.activa %}checked{% endif %}
+                                >
+                                <span class="switch-deslizador"></span>
+                            </label>
+                        </div>
+                    </form>
+                {% else %}
+                    <p>
+                        <strong>Estado:</strong>
+                        <span class="estado-detalle {{ 'activa' if categoria.activa else 'inactiva' }}">
+                            {{ 'Activa' if categoria.activa else 'Inactiva' }}
+                        </span>
+                    </p>
+                {% endif %}
+
+
+                <p>
+                    <strong>Tarjetas registradas:</strong>
+                    {{ cantidad_parejas }} / 50
+                </p>
+
+                <h3>Dificultades disponibles</h3>
+
+                <div class="dificultades">
+                    <span class="dificultad dificultad-facil {{ '' if dificultades.facil else 'bloqueada' }}">
+                        Fácil
+                    </span>
+                    <span class="dificultad dificultad-media {{ '' if dificultades.media else 'bloqueada' }}">
+                        Medio
+                    </span>
+                    <span class="dificultad dificultad-dificil {{ '' if dificultades.dificil else 'bloqueada' }}">
+                        Difícil
+                    </span>
+                </div>
+
+            </div>
+        </section>
+
+    {% endif %}
+
+    {% if modo != "crear" %}
+
+       
+            <section>
+
+            {% if modo == "editar" %}
+                <section class="detalle-resumen">
+                    <div class="detalle-info">
+                        <h2>Agregar tarjeta</h2>
+
+                        {% if cantidad_parejas < 50 %}
+
+                            <form
+                                method="POST"
+                                enctype="multipart/form-data"
+                                action="{{ url_for('categories.edit', categoria_id=categoria.id) }}"
+                            >
+                                <input type="hidden" name="action" value="add_pair">
+
+                                <input
+                                    id="imagen_tarjeta"
+                                    type="file"
+                                    name="imagenes_tarjetas"
+                                    accept=".png,.jpg,.jpeg,.webp,.gif"
+                                    multiple
+                                    required
+                                >
+
+                                <button type="submit" class="boton">
+                                    Agregar tarjetas
+                                </button>
+                            </form>
+
+                        {% else %}
+                            <p>La categoría ya alcanzó el límite de 50 tarjetas.</p>
+                        {% endif %}
+                    </div>
+                </section>
+
+            {% endif %}
+
+                <h2>Tarjetas de la categoría</h2>
+
+            {% if modo == "editar" %}
+                <p class="texto-informacion">
+                    Puedes agregar tarjetas nuevas o eliminar las existentes.
+                    Las imágenes no se reemplazan.
+                </p>
+            {% endif %}
+                
+
+
+
+                {% if modo == "editar" %}
+
+                <div class="barra-seleccion">
+                    <label class="seleccionar-todas">
+                        <input
+                            type="checkbox"
+                            id="seleccionar-todas-parejas"
+                            aria-label="Seleccionar todas las tarjetas"
+                        >
+                        <span>Seleccionar todas</span>
+                    </label>
+
+                    <span>
+                        Seleccionadas:
+                        <strong id="contador-seleccionadas">0</strong>
+                    </span>
+
+                    <form
+                        id="form-eliminar-seleccionadas"
+                        method="POST"
+                        action="{{ url_for('categories.edit', categoria_id=categoria.id) }}"
+                    >
+                        <input type="hidden" name="action" value="delete_pairs">
+
+                        <button
+                            type="submit"
+                            id="boton-eliminar-seleccionadas"
+                            class="boton boton-eliminar"
+                            disabled
+                        >
+                            Eliminar seleccionadas
+                        </button>
+                    </form>
+                </div>
+
+                {% endif %}
+
+                {% if parejas %}
+                    <div class="parejas-rejilla">
+                        {% for pareja in parejas %}
+                            <article class="pareja-tarjeta">
+
+                                {% if modo == "editar" %}
+                                    <label class="selector-pareja">
+                                        <input
+                                            type="checkbox"
+                                            class="checkbox-pareja"
+                                            name="parejas_seleccionadas"
+                                            value="{{ pareja.id }}"
+                                            form="form-eliminar-seleccionadas"
+                                            aria-label="Seleccionar {{ pareja.nombre }}"
+                                        >
+                                    </label>
+                                {% endif %}
+
+
+                                <img
+                                    class="pareja-imagen"
+                                    src="{{ url_for('static', filename=pareja.imagen) }}"
+                                    alt="{{ pareja.nombre }}"
+                                    loading="lazy"
+                                >
+
+                                {% if modo == "editar" %}
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('categories.edit', categoria_id=categoria.id) }}"
+                                        class="formulario-nombre-tarjeta"
+                                    >
+                                        <input type="hidden" name="action" value="rename_pair">
+                                        <input type="hidden" name="pareja_id" value="{{ pareja.id }}">
+
+                                        <input
+                                            id="nombre-tarjeta-{{ pareja.id }}"
+                                            type="text"
+                                            name="nombre"
+                                            value="{{ pareja.nombre }}"
+                                            maxlength="100"
+                                            required
+                                        >
+                                    </form>
+                                   
+                                        <div class="acciones-pareja">
+                                            <form method="POST"
+                                                action="{{ url_for('categories.edit', categoria_id=categoria.id) }}">
+                                                <input type="hidden" name="action" value="delete_pair">
+                                                <input type="hidden" name="pareja_id" value="{{ pareja.id }}">
+                                                <button type="submit" class="boton boton-eliminar"
+                                                    onclick="return confirm('¿Eliminar esta tarjeta? Esta acción no se puede deshacer.');">
+                                                    Eliminar tarjeta
+                                                </button>
+                                            </form>
+
+
+                                            <div class="formulario-portada">
+                                                <label class="selector-portada" title="Seleccionar portada">
+                                                    <input
+                                                        type="radio"
+                                                        name="portada_id"
+                                                        value="{{ pareja.id }}"
+                                                        form="form-detalles-categoria"
+                                                        {% if portada and portada.id == pareja.id %}checked{% endif %}
+                                                        aria-label="Designar {{ pareja.nombre }} como portada"
+                                                    >
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                {% else %}
+                                    <h3 class="nombre-pareja">{{ pareja.nombre }}</h3>
+                                {% endif %}
+
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="parejas-vacias">
+                        Esta categoría todavía no tiene tarjetas.
+                    </p>
+                {% endif %}
+            </section>
+
+
+
+    {% endif %}
+
+</div>
+
+<script
+    src="{{ url_for('static', filename='js/categories/categories.js') }}"
+    defer
+></script>
+
+{% if modo == "crear" %}
+<script
+    src="{{ url_for('static', filename='js/categories/category-create.js') }}"
+    defer
+></script>
+{% elif modo == "editar" %}
+<script
+    src="{{ url_for('static', filename='js/categories/category-form.js') }}"
+    defer
+></script>
+{% endif %}
+
+</body>
+
+</html>
