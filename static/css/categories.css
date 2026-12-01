@@ -1,0 +1,1107 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
+    font-family: Arial, sans-serif;
+    background: #f5f6fa;
+    color: #252538;
+}
+
+.contenedor {
+    max-width: 1200px;
+    margin: auto;
+}
+
+.encabezado,
+.acciones,
+.filtros,
+.tarjeta-superior,
+.pie-tarjeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.filtros {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin: 25px 0;
+    padding: 18px;
+    background: white;
+    border-radius: 12px;
+}
+
+input, select, button, .boton {
+    padding: 10px 12px;
+    border: 1px solid #d9d9e3;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+input[type="text"] {
+    min-width: 220px;
+}
+
+button, .boton {
+    cursor: pointer;
+    text-decoration: none;
+    color: #252538;
+    background: white;
+}
+
+.boton-agregar {
+    color: white;
+    background: #218838;
+    border-color: #218838;
+}
+
+.boton-eliminar {
+    color: white;
+    background: #d9363e;
+    border-color: #d9363e;
+}
+
+.rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.tarjeta {
+    background: white;
+    border: 1px solid #e2e3eb;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.tarjeta-superior {
+    padding: 14px;
+}
+
+.portada {
+    width: 100%;
+    height: 175px;
+    object-fit: contain;
+    background: #ececf2;
+}
+
+.sin-portada {
+    height: 175px;
+    display: grid;
+    place-items: center;
+    color: #777;
+    background: #ececf2;
+}
+
+.contenido {
+    padding: 16px;
+}
+
+.contenido h2 {
+    margin: 0 0 10px;
+    font-size: 19px;
+    overflow-wrap: anywhere;
+}
+
+.estado {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.activa {
+    color: #176b35;
+    background: #d9f5e2;
+}
+
+.inactiva {
+    color: #555;
+    background: #e8e8ed;
+}
+
+.dificultades {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 15px;
+}
+
+.dificultad {
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: #e6f5e9;
+    color: #176b35;
+}
+
+.dificultad.bloqueada {
+    background: #ededf0;
+    color: #888;
+}
+
+.pie-tarjeta {
+    margin-top: 18px;
+}
+
+.vacio {
+    padding: 40px;
+    text-align: center;
+    background: white;
+    border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+    body {
+    padding: 15px;
+    }
+
+.encabezado {
+align-items: flex-start;
+flex-direction: column;
+}
+
+input[type="text"] {
+min-width: 0;
+width: 100%;
+}
+}
+
+
+.tarjeta-clicable {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tarjeta-clicable:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.tarjeta-clicable:focus-visible {
+    outline: 3px solid #4a90e2;
+    outline-offset: 3px;
+}
+
+.ver-detalles {
+    font-weight: 600;
+}
+
+/* Estilos formulario de edición y visor de categoría */
+
+.boton-volver {
+    display: inline-block;
+    margin-bottom: 20px;
+    text-decoration: none;
+}
+
+.detalle-resumen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+    margin: 24px 0;
+}
+
+.detalle-portada {
+    width: 240px;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.detalle-info {
+    flex: 1;
+    min-width: 220px;
+}
+
+.detalle-info h1 {
+    margin-top: 0;
+}
+
+.parejas-rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.pareja-tarjeta {
+    padding: 14px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow-wrap: anywhere;
+}
+
+.pareja-imagen {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.pareja-tarjeta h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.estado-detalle {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.estado-detalle.activa {
+    background: #d9f5e3;
+    color: #176b37;
+}
+
+.estado-detalle.inactiva {
+    background: #eeeeee;
+    color: #555555;
+}
+
+.dificultad {
+    display: inline-block;
+    margin: 4px 2px 4px 0;
+}
+
+.dificultad.bloqueada {
+    opacity: 0.45;
+}
+
+.detalle-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.editar-pendiente {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background: #dddddd;
+    color: #666666;
+    cursor: not-allowed;
+}
+
+.parejas-vacias {
+    padding: 24px;
+    text-align: center;
+    background: #f5f5f5;
+    border-radius: 10px;
+}
+
+
+        .formulario-categoria {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .campo-formulario {
+            margin-bottom: 24px;
+        }
+
+        .campo-formulario > label,
+        .etiqueta-campo {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .campo-formulario input[type="text"] {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .zona-subida {
+            padding: 24px;
+            border: 2px dashed #aaaaaa;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .zona-subida input {
+            max-width: 100%;
+        }
+
+        .ayuda {
+            color: #666666;
+            font-size: 0.9rem;
+        }
+
+        .parejas-rejilla {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .pareja-formulario {
+            padding: 12px;
+            border: 1px solid #dddddd;
+            border-radius: 12px;
+            background: white;
+        }
+
+        .pareja-formulario img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block; 
+        }
+
+        .pareja-formulario label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .pareja-formulario input[type="text"] {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+        }
+
+        .elegir-portada {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        .mensaje-error {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            color: #8b1e1e;
+            background: #ffe5e5;
+        }
+
+        .acciones-formulario {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .boton-guardar {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #218838;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .boton-cancelar {
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+/* Correcciones para las tarjetas de edición */
+
+.parejas-rejilla {
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, 170px), 1fr)
+    );
+}
+
+.pareja-tarjeta {
+    position: relative;
+    min-width: 0;
+    padding: 14px;
+}
+
+.pareja-tarjeta img {
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+.pareja-tarjeta form:not(.formulario-portada) {
+    width: 100%;
+    min-width: 0;
+}
+
+.pareja-tarjeta .formulario-portada {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.pareja-tarjeta input[type="text"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-bottom: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pareja-tarjeta form button {
+    max-width: 100%;
+    white-space: normal;
+}
+
+/* Barra de selección */
+
+.barra-seleccion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 14px 16px;
+    background: white;
+    border: 1px solid #e2e3eb;
+    border-radius: 12px;
+}
+
+.barra-seleccion strong {
+    font-size: 1.1rem;
+}
+
+/* Casilla para seleccionar tarjetas: esquina superior izquierda */
+
+.selector-pareja {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    background: white;
+    border: 1px solid #d9d9e3;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+}
+
+.selector-pareja input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+/* Apariencia de las tarjetas seleccionadas */
+
+.pareja-tarjeta.seleccionada {
+    outline: 2px solid #4a78d0;
+    box-shadow: 0 0 0 3px rgba(74, 120, 208, 0.12);
+}
+
+.barra-seleccion button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .barra-seleccion {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .barra-seleccion button {
+        width: 100%;
+    }
+}
+
+
+.formulario-nombre-tarjeta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+.formulario-nombre-tarjeta input[type="text"] {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    text-align: center !important;
+}
+
+.formulario-nombre-tarjeta button,
+.pareja-tarjeta form button {
+    width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+}
+
+
+.pareja-tarjeta {
+    position: relative;
+}
+
+.formulario-portada {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    margin: 0;
+}
+
+/* Selector de portada: esquina superior derecha */
+
+.selector-portada {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 0;
+    padding: 6px 8px;
+    border: 1px solid #d9d9e3;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #222;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+
+.acciones-pareja .selector-portada input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border: 2px solid #b8b8c5;
+    border-radius: 5px;
+    background: white;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+/* Corona cuando la carta es la portada */
+.acciones-pareja .selector-portada input[type="radio"]:checked {
+    border-color: #b8860b;
+    background: #fff0b3;
+}
+
+.acciones-pareja .selector-portada input[type="radio"]:checked::after {
+    content: "♛";
+    font-size: 17px;
+    line-height: 1;
+    color: #9a6700;
+}
+
+
+.selector-portada:has(input:checked) {
+    background: #e0f2e8;
+    color: #176b3a;
+    font-weight: 600;
+}
+
+/* Botón de eliminar y selector de portada en la misma fila */
+
+.acciones-pareja {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.acciones-pareja > form {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.acciones-pareja > form:first-child {
+    flex: 1;
+}
+
+.acciones-pareja .boton-eliminar {
+    width: 100%;
+    height: 100%;
+}
+
+.acciones-pareja .formulario-portada {
+    position: static;
+    flex: 0 0 auto;
+}
+
+.acciones-pareja .selector-portada {
+    height: 100%;
+    white-space: nowrap;
+    padding-left: 14px;
+    padding-right: 14px;
+}
+
+
+/* Opción de categoría activa */
+.opcion-activa {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    margin: 8px 0;
+    padding: 8px 0;
+}
+
+.opcion-activa p {
+    margin: 0;
+}
+
+/* Contenedor del interruptor */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+/* Ocultar visualmente la casilla original */
+.switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+/* Fondo del interruptor */
+.switch-deslizador {
+    position: absolute;
+    inset: 0;
+    background: #c7c7d1;
+    border-radius: 26px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+/* Círculo del interruptor */
+.switch-deslizador::before {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease;
+}
+
+/* Estado activado */
+.switch input:checked + .switch-deslizador {
+    background: #218838;
+}
+
+.switch input:checked + .switch-deslizador::before {
+    transform: translateX(22px);
+}
+
+/* Indicador de teclado */
+.switch input:focus-visible + .switch-deslizador {
+    outline: 3px solid #4a90e2;
+    outline-offset: 3px;
+}
+
+.nombre-pareja {
+    text-align: center;
+    margin-top: 12px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.nombre-categoria {
+    text-align: center;
+    margin-top: 12px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.campo-nombre-categoria label {
+    font-weight: 700;
+}
+
+.campo-nombre-categoria input {
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   Notificaciones
+========================================== */
+
+.mensajes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.mensaje {
+    padding: 12px 16px;
+    border-radius: 10px;
+    background-color: #e0f2fe;
+    color: #075985;
+    border: 1px solid #bae6fd;
+    font-size: 0.95rem;
+}
+
+.mensajes.ocultando {
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+}
+
+/* Mensaje de éxito */
+.mensaje-success {
+    background-color: #dcfce7;
+    color: #166534;
+    border-color: #bbf7d0;
+}
+
+/* Mensaje de error */
+.mensaje-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border-color: #fecaca;
+}
+
+/* Mensaje de advertencia */
+.mensaje-warning {
+    background-color: #fef3c7;
+    color: #92400e;
+    border-color: #fde68a;
+}
+
+.dialogo-confirmacion {
+    width: min(440px, calc(100% - 32px));
+    padding: 24px;
+    border: 1px solid #e2e3eb;
+    border-radius: 12px;
+    color: #252538;
+    box-shadow: 0 12px 36px rgb(0 0 0 / 20%);
+}
+
+.dialogo-confirmacion::backdrop {
+    background: rgb(37 37 56 / 55%);
+}
+
+.dialogo-confirmacion h2 {
+    margin-top: 0;
+}
+
+.acciones-dialogo {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+
+/* ==========================================
+   Colores de las dificultades
+========================================== */
+
+.dificultad-facil {
+    background-color: #dbeafe;
+    color: #345ad6;
+    border: 1px solid #93c5fd;
+}
+
+.dificultad-media {
+    background-color: #fef3c7;
+    color: #a06a05;
+    border: 1px solid #fcd34d;
+}
+
+.dificultad-dificil {
+    background-color: #fee2e2;
+    color: #921616;
+    border: 1px solid #fca5a5;
+}
+
+.dificultad.bloqueada {
+    opacity: 0.5;
+}
+
+
+/* ==========================================
+   Textos informativos
+========================================== */
+
+.texto-informacion {
+    background-color: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    line-height: 1.5;
+    font-size: 0.95rem;
+}
+
+
+
+/* ==========================================
+   Botones de navegación de categoría
+========================================== */
+
+.boton-editar-categoria {
+    background-color: #5480df;
+    color: #ffffff;
+    border: 1px solid #1d4ed8;
+}
+
+.boton-editar-categoria:hover {
+    background-color: #1d4ed8;
+}
+
+.boton-salir-edicion {
+    background-color: #64748b;
+    color: #ffffff;
+    border: 1px solid #475569;
+}
+
+.boton-salir-edicion:hover {
+    background-color: #475569;
+}
+
+.boton-guardar-cambios {
+    background-color: #15803d;
+    color: #ffffff;
+    border: 1px solid #166534;
+}
+
+.boton-guardar-cambios:hover {
+    background-color: #166534;
+}
+
+.boton-editar-categoria,
+.boton-salir-edicion,
+.boton-guardar-cambios {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+
+
+/* Cabecera del nombre y las acciones */
+.cabecera-categoria {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.cabecera-categoria h1,
+.cabecera-categoria h2 {
+    margin: 0;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+}
+
+.cabecera-categoria h1 {
+    font-size: 1.7rem;
+}
+
+.cabecera-categoria h2 {
+    font-size: 1.4rem;
+}
+
+.cabecera-categoria .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.acciones-categoria {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .cabecera-categoria {
+        align-items: flex-start;
+    }
+
+    .cabecera-categoria .boton {
+        max-width: 100%;
+    }
+}
+
+
+
+/* Distribución de los controles de las tarjetas nuevas */
+.tarjeta-nueva .acciones-pareja {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.tarjeta-nueva .acciones-pareja .boton {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+}
+
+.tarjeta-nueva .selector-portada {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 0;
+    padding: 6px 8px;
+    border: 1px solid #d9d9e3;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #222;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.tarjeta-nueva .selector-portada input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    margin: 0;
+    padding: 0;
+    border: 2px solid #b8b8c5;
+    border-radius: 5px;
+    background: white;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.tarjeta-nueva .selector-portada input[type="radio"]:checked {
+    border-color: #b8860b;
+    background: #fff0b3;
+}
+
+.tarjeta-nueva .selector-portada input[type="radio"]:checked::after {
+    content: "♛";
+    font-size: 17px;
+    line-height: 1;
+    color: #9a6700;
+}
+
+.tarjeta-nueva .selector-portada:has(input:checked) {
+    background: #e0f2e8;
+    color: #176b3a;
+    font-weight: 600;
+}
+
+.notificacion-categoria {
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border: 1px solid #e0a23b;
+    border-radius: 8px;
+    background-color: #fff4d6;
+    color: #704b00;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.notificacion-categoria[hidden] {
+    display: none;
+}
+
+.seleccion-tarjetas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.seleccion-tarjetas label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.seleccion-tarjetas input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #4f46e5;
+}
+
+.seleccion-tarjetas button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
