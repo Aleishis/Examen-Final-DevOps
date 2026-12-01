@@ -10,6 +10,28 @@
 <body>
   <header class="topbar">
     <a class="brand" href="{{ url_for('index') }}">Memorama PvP</a>
+    <nav class="topbar-nav">
+      {% if session.get("usuario_id") %}
+        <a href="{{ url_for('index') }}">Inicio</a>
+        <a href="/salas">Salas</a>
+        <a href="/ranking">Puntuaciones</a>
+        {% if session.get("rol") == "admin" %}
+          <a href="/admin/categorias/">CRUD Categorías</a>
+        {% endif %}
+        <span class="topbar-user">
+          {{ session.get("username") }}
+          {% if session.get("rol") == "admin" %}
+            <span class="badge badge-admin">(Admin)</span>
+          {% endif %}
+        </span>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="topbar-logout">
+          <button type="submit" class="topbar-btn">Cerrar sesión</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+        <a href="{{ url_for('auth.registro') }}">Registrarse</a>
+      {% endif %}
+    </nav>
   </header>
 
   <main class="container">

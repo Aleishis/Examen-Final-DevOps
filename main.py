@@ -27,7 +27,7 @@ app.config.update(
 db.init_app(app)
 migrate = Migrate(app, db)
 
-import models  # noqa: F401
+import models  # noqa: F401,E402
 
 from rooms import rooms_bp
 

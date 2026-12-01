@@ -1,3 +1,5 @@
+import pytest
+from werkzeug.exceptions import Forbidden
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from auth import (
@@ -213,33 +215,36 @@ def test_ruta_logout_get_y_redirige_a_login(client):
     assert client.get("/sesion").get_json() == {"autenticado": False}
 
 
-def test_decoradores_login_required_y_admin_required(app, client):
-    _crear_usuario_en_bd("normal", "normal@test.com", "clave123", rol="jugador")
-    _crear_usuario_en_bd("super", "super@test.com", "admin123", rol="admin")
+def test_decoradores_login_required_y_admin_required(app):
+    jugador = _crear_usuario_en_bd("normal", "normal@test.com", "clave123", rol="jugador")
+    admin = _crear_usuario_en_bd("super", "super@test.com", "admin123", rol="admin")
 
-    if "test_privada" not in app.view_functions:
-        @app.route("/_test_privada")
-        @login_required
-        def test_privada():
-            return "ok-privada", 200
+    @login_required
+    def vista_privada():
+        return "ok-privada"
 
-    if "test_admin_only" not in app.view_functions:
-        @app.route("/_test_admin")
-        @admin_required
-        def test_admin_only():
-            return "ok-admin", 200
+    @admin_required
+    def vista_admin():
+        return "ok-admin"
 
     # Sin sesión: ambos redirigen a /login
-    assert client.get("/_test_privada").status_code == 302
-    assert client.get("/_test_admin").status_code == 302
+    with app.test_request_context("/privada"):
+        resp_priv = vista_privada()
+        resp_adm = vista_admin()
+        assert resp_priv.status_code == 302
+        assert "/login" in resp_priv.headers["Location"]
+        assert resp_adm.status_code == 302
+        assert "/login" in resp_adm.headers["Location"]
 
-    # Como jugador: pasa login_required, recibe 403 en admin_required
-    client.post("/login", data={"identificador": "normal", "password": "clave123"})
-    assert client.get("/_test_privada").status_code == 200
-    assert client.get("/_test_admin").status_code == 403
+    # Como jugador: pasa login_required, recibe 403 (Forbidden) en admin_required
+    with app.test_request_context("/privada"):
+        iniciar_sesion_usuario(jugador)
+        assert vista_privada() == "ok-privada"
+        with pytest.raises(Forbidden):
+            vista_admin()
 
     # Como admin: pasa ambos
-    client.post("/logout")
-    client.post("/login", data={"identificador": "super", "password": "admin123"})
-    assert client.get("/_test_privada").status_code == 200
-    assert client.get("/_test_admin").status_code == 200
+    with app.test_request_context("/privada"):
+        iniciar_sesion_usuario(admin)
+        assert vista_privada() == "ok-privada"
+        assert vista_admin() == "ok-admin"

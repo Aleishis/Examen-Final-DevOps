@@ -1,7 +1,60 @@
 
 {% extends "base.html" %}
 
+{% block title %}Inicio — Memorama PvP{% endblock %}
+
 {% block content %}
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="alert alert-info">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% if not session.get("usuario_id") %}
+    <section class="home-hero">
+      <h1>Memorama PvP</h1>
+      <p>Encuentra más pares que tu rival. Inicia sesión o crea una cuenta para comenzar a jugar.</p>
+      <div class="home-actions">
+        <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+        <a class="btn btn-secondary" href="{{ url_for('auth.registro') }}">Registrarse</a>
+      </div>
+    </section>
+  {% else %}
+    <section class="home-hero">
+      <h1>Memorama PvP</h1>
+      <p>
+        Hola, <strong>{{ session.get("username") }}</strong>
+        <span class="badge {% if session.get('rol') == 'admin' %}badge-admin{% endif %}">
+          {% if session.get("rol") == "admin" %}Administrador{% else %}Jugador{% endif %}
+        </span>
+      </p>
+      <p>Elige a dónde quieres ir para empezar.</p>
+    </section>
+
+    <section class="home-grid">
+      <article class="home-card">
+        <h2>Salas de juego</h2>
+        <p>Únete a una sala disponible o crea una partida contra otro jugador en tiempo real.</p>
+        <a class="btn btn-primary" href="/salas">Ir a salas</a>
+      </article>
+
+      <article class="home-card">
+        <h2>Tablero de puntuaciones</h2>
+        <p>Consulta el ranking de jugadores y el historial de partidas terminadas.</p>
+        <a class="btn btn-secondary" href="/ranking">Ver puntuaciones</a>
+      </article>
+
+      {% if session.get("rol") == "admin" %}
+        <article class="home-card">
+          <h2>Administración (CRUD)</h2>
+          <p>Gestiona las categorías y las parejas de cartas disponibles en el juego.</p>
+          <a class="btn btn-primary" href="/admin/categorias/">Administrar categorías</a>
+        </article>
+      {% endif %}
+    </section>
+  {% endif %}
 
 <h1>Memorama PvP</h1>
 

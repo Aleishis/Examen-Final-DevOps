@@ -15,6 +15,7 @@ def obtener_dificultades(cantidad_pares):
 
     return dificultades
 
+
 # Función para obtener la cantidad de parejas de una categoría
 def contar_parejas_categoria(categoria_id):
     from extensions import db
