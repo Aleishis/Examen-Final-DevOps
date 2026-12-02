@@ -1,5 +1,5 @@
-
 from extensions import db
+from game import obtener_partida, partidas_activas
 from models import (
     Categoria,
     ParejaCarta,
@@ -9,6 +9,7 @@ from models import (
 )
 from main import socketio
 from room_events import emitir_actualizacion_sala
+
 
 def preparar_escenario():
     """
@@ -193,20 +194,16 @@ def test_cambiar_configuracion_reinicia_estado_listo(client):
     autenticar(client, participante)
     client.post(f"/salas/{sala_id}/entrar")
 
-    # Ambos jugadores se marcan como listos.
-    autenticar(client, anfitrion)
-
-    client.post(
-        f"/salas/{sala_id}/listo",
-        json={"listo": True}
-    )
-
+    # Solo el participante se marca como listo: si ambos lo hicieran,
+    # la partida iniciaria y ya no se podria cambiar la configuracion.
     autenticar(client, participante)
 
-    client.post(
+    listo = client.post(
         f"/salas/{sala_id}/listo",
         json={"listo": True}
     )
+
+    assert listo.status_code == 200
 
     # El anfitrion cambia la configuracion.
     autenticar(client, anfitrion)
@@ -556,9 +553,26 @@ def test_dos_jugadores_pueden_marcarse_listos(client):
     entrada2 = client.post(f"/salas/{sala_id}/entrar")
     assert entrada2.status_code == 201
 
-    # El primer jugador se marca como listo.
+    # El anfitrion configura una categoria con pares suficientes
+    # para que la partida pueda iniciar.
+    categoria_id = crear_categoria_con_parejas(
+        "Categoria jugable",
+        25
+    )
+
     autenticar(client, primer_jugador)
 
+    configuracion = client.post(
+        f"/salas/{sala_id}/configuracion",
+        json={
+            "categoria_id": categoria_id,
+            "dificultad": "facil"
+        }
+    )
+
+    assert configuracion.status_code == 200
+
+    # El primer jugador se marca como listo.
     respuesta1 = client.post(
         f"/salas/{sala_id}/listo",
         json={"listo": True}
@@ -587,10 +601,16 @@ def test_dos_jugadores_pueden_marcarse_listos(client):
     assert len(participaciones) == 2
     assert all(jugador.listo for jugador in participaciones)
 
-    # Persona 5 sera responsable de iniciar la partida.
+    # Con ambos jugadores listos el servidor inicia la partida
+    # (paso 4 del flujo esperado).
     sala = db.session.get(Sala, sala_id)
 
-    assert sala.estado == "esperando"
+    assert respuesta2.get_json()["estado"] == "en_curso"
+    assert sala.estado == "en_curso"
+    assert obtener_partida(sala_id) is not None
+
+    # Limpiar la partida en memoria para no afectar otras pruebas.
+    partidas_activas.pop(sala_id, None)
 
 
 # -------------------------------------------------------------------
@@ -759,6 +779,7 @@ def test_socketio_participante_puede_unirse_a_su_sala(client, app):
 # Prueba 18: Un usuario ajeno no puede entrar al canal
 # -------------------------------------------------------------------
 
+
 def test_socketio_usuario_ajeno_no_puede_unirse(client, app):
 
     sala_id, usuarios = preparar_escenario()
@@ -791,6 +812,7 @@ def test_socketio_usuario_ajeno_no_puede_unirse(client, app):
 # Prueba 19: Un usuario sin sesion no puede entrar al canal
 # -------------------------------------------------------------------
 
+
 def test_socketio_usuario_sin_sesion_no_puede_unirse(client, app):
 
     # Crear una sala de prueba.
@@ -819,6 +841,7 @@ def test_socketio_usuario_sin_sesion_no_puede_unirse(client, app):
 # -------------------------------------------------------------------
 # Prueba 20: Los eventos se limitan al canal correspondiente
 # -------------------------------------------------------------------
+
 
 def test_socketio_no_envia_eventos_a_otra_sala(client, app):
 
@@ -912,6 +935,3 @@ def test_socketio_no_envia_eventos_a_otra_sala(client, app):
 
     socket1.disconnect()
     socket2.disconnect()
-
-
-

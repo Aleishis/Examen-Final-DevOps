@@ -2,9 +2,6 @@
 # Importaciones
 # -------------------------------------------------------------------
 
-from pathlib import Path
-from importlib.util import module_from_spec, spec_from_file_location
-
 from flask import (
     Blueprint,
     jsonify,
@@ -20,33 +17,13 @@ from sqlalchemy.exc import IntegrityError
 
 from extensions import db
 from game import iniciar_partida_en_memoria
+from game_rules import contar_parejas_categoria, obtener_dificultades
 from models import Sala, SalaJugador, Categoria, Usuario
 
 from room_events import emitir_actualizacion_sala
 
 
 rooms_bp = Blueprint("rooms", __name__)
-
-
-# -------------------------------------------------------------------
-# Carga de funciones compartidas de game-rules.py
-# -------------------------------------------------------------------
-
-ruta_reglas = Path(__file__).with_name("game-rules.py")
-
-spec_reglas = spec_from_file_location(
-    "game_rules",
-    ruta_reglas
-)
-
-if spec_reglas is None or spec_reglas.loader is None:
-    raise ImportError("No se pudo cargar game-rules.py")
-
-modulo_reglas = module_from_spec(spec_reglas)
-spec_reglas.loader.exec_module(modulo_reglas)
-
-obtener_dificultades = modulo_reglas.obtener_dificultades
-contar_parejas_categoria = modulo_reglas.contar_parejas_categoria
 
 
 # -------------------------------------------------------------------
@@ -722,7 +699,15 @@ def actualizar_estado_listo(sala_id):
             db.session.rollback()
             return respuesta_error(
                 "No perteneces a esta sala.",
-                404
+                403
+            )
+
+        if len(participaciones) != 2:
+            db.session.rollback()
+            return respuesta_error(
+                "Se necesitan dos jugadores para marcar "
+                "la sala como lista.",
+                409
             )
 
         participacion.listo = nuevo_estado
@@ -763,7 +748,7 @@ def actualizar_estado_listo(sala_id):
 # -------------------------------------------------------------------
 
 @rooms_bp.route(
-    "/salas/<int:sala_id>/configurar",
+    "/salas/<int:sala_id>/configuracion",
     methods=["POST"]
 )
 def actualizar_configuracion(sala_id):
@@ -846,7 +831,8 @@ def actualizar_configuracion(sala_id):
             "ok": True,
             "mensaje": "Configuracion de la sala actualizada.",
             "categoria_id": categoria_id,
-            "dificultad": dificultad
+            "dificultad": dificultad,
+            "cantidad_pares": cantidad_pares
         }), 200
 
     except IntegrityError:
