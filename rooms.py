@@ -699,7 +699,15 @@ def actualizar_estado_listo(sala_id):
             db.session.rollback()
             return respuesta_error(
                 "No perteneces a esta sala.",
-                404
+                403
+            )
+
+        if len(participaciones) != 2:
+            db.session.rollback()
+            return respuesta_error(
+                "Se necesitan dos jugadores para marcar "
+                "la sala como lista.",
+                409
             )
 
         participacion.listo = nuevo_estado
@@ -740,7 +748,7 @@ def actualizar_estado_listo(sala_id):
 # -------------------------------------------------------------------
 
 @rooms_bp.route(
-    "/salas/<int:sala_id>/configurar",
+    "/salas/<int:sala_id>/configuracion",
     methods=["POST"]
 )
 def actualizar_configuracion(sala_id):
@@ -823,7 +831,8 @@ def actualizar_configuracion(sala_id):
             "ok": True,
             "mensaje": "Configuracion de la sala actualizada.",
             "categoria_id": categoria_id,
-            "dificultad": dificultad
+            "dificultad": dificultad,
+            "cantidad_pares": cantidad_pares
         }), 200
 
     except IntegrityError:
