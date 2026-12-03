@@ -141,11 +141,30 @@ push a feature/* o PR a main ──► CI: flake8 + pytest + build de imagen
 
 merge a main ──► CI (pytest) ──► build y push a ghcr.io ──► deploy por SSH ──► GET /health
                   │ falla                                                    │ falla
-                  └──► no se despliega                                       └──► el job queda en rojo
+                  └──► no se despliega                                       └──► rollback automático
 ```
 
 Si las pruebas fallan, los jobs de build y deploy no se ejecutan. En cada despliegue la
 VM guarda la versión anterior en `~/memorama/.previous_tag`.
+
+### Rollback
+
+Cada imagen se publica con el SHA de su commit, así que volver a una versión anterior solo
+es levantar esa imagen otra vez. Lo hace [rollback.yml](.github/workflows/rollback.yml):
+
+- **Automático:** si el deploy o su health check fallan, `deploy.yml` llama a `rollback.yml`,
+  que restaura la versión de `.previous_tag`, verifica `/health` y guarda el SHA fallido en
+  `.failed_tag`.
+- **Manual:** *Actions → Rollback → Run workflow*. Sin parámetros vuelve a la versión
+  anterior. También se le puede pasar el SHA de cualquier imagen publicada.
+
+El rollback solo cambia la imagen de la app; **no revierte migraciones** de la base de datos.
+
+**Simulación (para la demo):** *Actions → CD → Run workflow* con **simular_falla** marcado.
+El pipeline despliega con un puerto interno incorrecto (`APP_PORT=9999`). La app deja de
+responder en el puerto 80, el health check falla y en el mismo run aparece el job
+**Rollback automático**, que deja la aplicación funcionando otra vez. Es un error artificial:
+no requiere subir código roto a `main`.
 
 ### Configuración única de la VM de Azure
 

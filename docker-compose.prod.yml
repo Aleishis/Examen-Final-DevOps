@@ -7,6 +7,9 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}
+      # Puerto interno de gunicorn. Solo se cambia para simular una falla en el
+      # despliegue (APP_PORT=9999): la app deja de escuchar en el 8000 y el health check falla.
+      PORT: ${APP_PORT:-8000}
     ports:
       - "80:8000"
     volumes:
