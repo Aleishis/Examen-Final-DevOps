@@ -1,0 +1,102 @@
+# Rollback de producción: vuelve a levantar en la VM una imagen anterior ya publicada en GHCR.
+#
+# Se usa de dos formas:
+#   - Automática: deploy.yml lo llama si el despliegue o su health check fallan.
+#   - Manual: Actions > Rollback > Run workflow (opcionalmente con el SHA de la versión a restaurar).
+#
+# Solo cambia la imagen de la app. No revierte migraciones de la base de datos.
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "SHA de la imagen a restaurar (vacío = la versión anterior guardada en la VM)"
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      tag_fallido:
+        description: "SHA del despliegue que falló"
+        required: true
+        type: string
+
+jobs:
+  rollback:
+    name: Rollback en VM
+    runs-on: ubuntu-latest
+    # Grupo distinto al del deploy: deploy.yml llama a este workflow mientras tiene su propio grupo.
+    concurrency:
+      group: rollback-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: http://${{ vars.VM_HOST }}
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Restaurar la versión anterior
+        uses: appleboy/ssh-action@v1.2.5
+        env:
+          APP_DIR: memorama
+          TAG_MANUAL: ${{ inputs.tag }}
+          TAG_FALLIDO: ${{ inputs.tag_fallido }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ vars.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          envs: APP_DIR,TAG_MANUAL,TAG_FALLIDO,GHCR_USER,GHCR_TOKEN
+          script: |
+            set -e
+            cd ~/"$APP_DIR"
+            actual=$(cat .current_tag 2>/dev/null || true)
+            anterior=$(cat .previous_tag 2>/dev/null || true)
+
+            if [ -n "$TAG_MANUAL" ]; then
+              destino="$TAG_MANUAL"
+            elif [ -n "$TAG_FALLIDO" ] && [ -n "$actual" ] && [ "$actual" != "$TAG_FALLIDO" ]; then
+              # El deploy falló antes de registrar la versión nueva: la buena sigue en .current_tag.
+              destino="$actual"
+            else
+              destino="$anterior"
+            fi
+
+            if [ -z "$destino" ]; then
+              echo "No hay una versión anterior registrada en la VM (.previous_tag). No se puede hacer rollback."
+              exit 1
+            fi
+
+            echo "Versión actual:    ${actual:-desconocida}"
+            echo "Versión a restaurar: $destino"
+
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            export IMAGE_TAG="$destino"
+            docker compose -f docker-compose.prod.yml pull web
+            docker compose -f docker-compose.prod.yml up -d --remove-orphans
+            docker logout ghcr.io
+
+            echo "$destino" > .current_tag
+            if [ -n "$TAG_FALLIDO" ]; then
+              echo "$TAG_FALLIDO" > .failed_tag
+            elif [ -n "$actual" ] && [ "$actual" != "$destino" ]; then
+              # Rollback manual: la versión que se quitó queda como "anterior" (otro rollback la regresa).
+              echo "$actual" > .previous_tag
+            fi
+
+      - name: Health check
+        env:
+          VM_HOST: ${{ vars.VM_HOST }}
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS "http://$VM_HOST/health"; then
+              echo; echo "Rollback completado: la aplicación responde."
+              exit 0
+            fi
+            echo "Intento $i: aún no responde, reintentando en 6s..."
+            sleep 6
+          done
+          echo "La aplicación no respondió después del rollback."
+          exit 1

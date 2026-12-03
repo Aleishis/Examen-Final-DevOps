@@ -1,5 +1,9 @@
 # Despliegue continuo a la VM de Azure.
 # Solo despliega si las pruebas (ci.yml) pasan: tests -> build/push a GHCR -> deploy por SSH -> health check.
+# Si el despliegue o el health check fallan, se ejecuta rollback.yml y se restaura la versión anterior.
+#
+# Rollback simulado: Actions > CD > Run workflow con "simular_falla" marcado. Se despliega la
+# versión con un puerto interno incorrecto, el health check falla y entra el rollback automático.
 #
 # Configuración del environment "production" (Settings > Environments):
 #   Variable VM_HOST   IP pública o DNS de la VM
@@ -11,6 +15,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      simular_falla:
+        description: "Simular un despliegue fallido para probar el rollback automático"
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-production
@@ -87,17 +97,23 @@ jobs:
           IMAGE_TAG: ${{ github.sha }}
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SIMULAR_FALLA: ${{ inputs.simular_falla && '1' || '' }}
         with:
           host: ${{ vars.VM_HOST }}
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
-          envs: APP_DIR,IMAGE_TAG,GHCR_USER,GHCR_TOKEN
+          envs: APP_DIR,IMAGE_TAG,GHCR_USER,GHCR_TOKEN,SIMULAR_FALLA
           script: |
             set -e
             cd ~/"$APP_DIR"
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
             # Guarda la versión que estaba corriendo (base para el rollback).
             if [ -f .current_tag ]; then cp .current_tag .previous_tag; fi
+            if [ "$SIMULAR_FALLA" = "1" ]; then
+              # Error artificial: gunicorn escucha en el 9999 y el puerto 80 de la VM queda sin respuesta.
+              echo "SIMULACIÓN: se despliega con un puerto interno incorrecto para forzar el rollback."
+              export APP_PORT=9999
+            fi
             export IMAGE_TAG
             docker compose -f docker-compose.prod.yml pull web
             docker compose -f docker-compose.prod.yml up -d --remove-orphans
@@ -123,3 +139,16 @@ jobs:
           done
           echo "La aplicación no pasó el health check."
           exit 1
+
+  rollback:
+    name: Rollback automático
+    needs: deploy
+    # Solo si falló el deploy (no si fallaron las pruebas o el build: ahí no se tocó la VM).
+    if: failure() && needs.deploy.result == 'failure'
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/rollback.yml
+    with:
+      tag_fallido: ${{ github.sha }}
+    secrets: inherit
