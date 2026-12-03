@@ -181,6 +181,13 @@ az vm open-port --resource-group rg-memorama --name vm-memorama --port 80 --prio
 [deploy/cloud-init.yml](deploy/cloud-init.yml) instala Docker, agrega el swap y crea
 `~/memorama` en el primer arranque. Después solo falta crear `~/memorama/.env` en la VM
 (con `.env.example` como guía y contraseñas distintas a las de desarrollo, `chmod 600`).
+Debe incluir `ADMIN_USERNAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`: en cada despliegue el
+pipeline corre `flask db upgrade` (crea o actualiza las tablas) y `seed.py` (categorías,
+salas y el usuario administrador), y el seed falla si falta `ADMIN_PASSWORD`.
+
+Cuando alguien agregue un modelo o columna, debe generar su migración
+(`flask --app main db migrate -m "descripcion"`) y subirla en `migrations/versions/`;
+si no, el cambio no llegará a la base de datos de producción.
 
 Para pausar la VM y no gastar crédito: `az vm deallocate -g rg-memorama -n vm-memorama`
 (se reanuda con `az vm start`; la IP es estática y no cambia).
