@@ -1,0 +1,174 @@
+/* ===== Fondo: noche de invierno ===== */
+body.auth-page {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Verdana, Tahoma, sans-serif;
+  font-size: 11px;
+  color: #dbeeff;
+  background: radial-gradient(ellipse at top, #1e4f8f 0%, #0b1f44 55%, #050d1f 100%) fixed;
+  overflow-x: hidden;
+}
+
+/* ===== Contenedor que centra todo ===== */
+.escena {
+  min-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== Copos de nieve (GIF repetido que va cayendo) ===== */
+.nieve {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;   /* para que no estorbe al dar clic */
+  z-index: 0;
+  background-image: url("../images/navidad/copos.gif");
+  background-repeat: repeat;
+  background-size: 250px 471px;
+  filter: brightness(1.6); /* aclara los copos azules para que se noten sobre el fondo oscuro */
+  animation: nevar 2000s linear infinite;
+}
+@keyframes nevar {
+  from { background-position: 0 0; }
+  to   { background-position: 40px 471px; } /* 471 = alto del GIF, así el ciclo no "brinca" */
+}
+
+/* ===== Tarjeta principal ===== */
+.tarjeta2k {
+  position: relative;
+  z-index: 1;
+  width: 900px;
+  max-width: 94%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 30px;
+  padding: 70px 40px 40px;
+
+  /* Esquinas cuadradas y borde en relieve, igual que el login */
+  border-radius: 0;
+  border: 4px outset #7fa6d6;
+
+  /* Fondo plano con "tramado" de pixeles, como las imágenes de 256 colores */
+  background-color: #12336b;
+  background-image:
+    linear-gradient(45deg, #163c7a 25%, transparent 25%, transparent 75%, #163c7a 75%),
+    linear-gradient(45deg, #163c7a 25%, transparent 25%, transparent 75%, #163c7a 75%);
+  background-size: 4px 4px;
+  background-position: 0 0, 2px 2px;
+
+  /* Sombra sólida en bloque en vez de resplandor */
+  box-shadow: 8px 8px 0 #021030;
+}
+
+/* ===== Focos navideños (GIF colgando arriba de la tarjeta) ===== */
+.focos {
+  position: absolute;
+  top: -100px;
+  left: 0;
+  right: 0;
+  height: 200px;
+  pointer-events: none;
+  background-image: url("../images/navidad/focos.gif");
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  background-position: center 50%;
+}
+
+/* ===== Logo con brillitos hielo ===== */
+.col-logo { text-align: center; }
+.glitter {
+  display: block;
+  text-decoration: none;
+  margin: 0;
+  font-family: Verdana, Tahoma, sans-serif;
+  font-size: 44px;
+  font-weight: bold;
+  line-height: 1.2;
+  letter-spacing: 3px;
+  color: #dfe8f3;                /* mismo fondo de la caja de login */
+  text-shadow:                   /* relieve sólido, como los bordes "outset" */
+    1px 1px 0 #b9d4f0,
+    2px 2px 0 #7fa6d6,
+    3px 3px 0 #0b3d91,
+    4px 4px 0 #0b3d91,
+    5px 5px 0 #021030;
+}
+
+.lema2k {
+  margin: 14px 0 0;
+  font: 11px Verdana, sans-serif;
+  color: #b9d4f0;
+  letter-spacing: 1px;
+}
+/* ===== Caja de login retro (bordes en relieve, sin barra de ventana) ===== */
+.login-retro {
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 18px;
+  background: #dfe8f3;
+  color: #0b1f44;
+  border: 4px outset #b9d4f0;
+  font: 11px Tahoma, Verdana, sans-serif;
+  
+}
+.login-retro h2 {
+  margin: 0 0 10px;
+  text-align: center;
+  font: bold 13px Verdana, sans-serif;
+  letter-spacing: 1px;
+  color: #0b3d91;
+}
+.login-retro label { display: block; margin: 8px 0 3px; font-weight: bold; }
+.login-retro input[type=text],
+.login-retro input[type=password] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px;
+  font: 12px Tahoma, sans-serif;
+  background: #fff;
+  border: 2px inset #b9d4f0;
+}
+
+/* Botón brilloso azul */
+.boton2k {
+  display: block;
+  margin: 14px auto 6px;
+  padding: 6px 22px;
+  font: bold 12px Verdana, sans-serif;
+  color: #fff;
+  border: 1px solid #003a8c;
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.1) 50%, transparent 51%),
+    linear-gradient(180deg, #4fb0ff, #0058c8);
+  text-shadow: 0 -1px 0 #002a66;
+  cursor: pointer;
+}
+.boton2k:hover { filter: brightness(1.15); }
+
+.registro2k { text-align: center; margin: 6px 0 0; }
+.registro2k a { color: #0000cc; }
+
+.alerta2k { padding: 4px 6px; margin-bottom: 6px; border: 1px solid; }
+.alerta2k.error { background: #ffe0e0; color: #cc0000; border-color: #cc0000; }
+.alerta2k.info  { background: #e0f0ff; color: #003399; border-color: #003399; }
+
+/* ===== Pie ===== */
+.pie2k {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 14px;
+  color: #9fc3e6;
+  font-size: 10px;
+}
+
+/* Celular: una columna */
+@media (max-width: 760px) {
+  .tarjeta2k { grid-template-columns: 1fr; padding: 60px 20px 24px; }
+  .glitter { font-size: 32px; }
+  .focos { top: -60px; height: 120px; }
+}

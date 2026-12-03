@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Memorama PvP{% endblock %}</title>
+  <title>{% block title %}Memoramas Perrones{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body>
+  {% block header %}
   <header class="topbar">
-    <a class="brand" href="{{ url_for('index') }}">Memorama PvP</a>
+    <a class="brand" href="{{ url_for('index') }}">MEMORAMAS PERRONES</a>
     <nav class="topbar-nav">
       {% if session.get("usuario_id") %}
         <a href="{{ url_for('index') }}">Inicio</a>
@@ -33,6 +34,7 @@
       {% endif %}
     </nav>
   </header>
+  {% endblock %}
 
   <main class="container">
     {% block content %}{% endblock %}
