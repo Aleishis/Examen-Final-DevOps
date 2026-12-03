@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, render_template, request, session
 from sqlalchemy import or_
 from sqlalchemy.orm import aliased
 
+from auth import login_required
 from extensions import db
 from models import Categoria, Partida, Sala, Usuario
 
@@ -164,6 +165,7 @@ def _serializar_historial_item(item):
 
 
 @historial_bp.route("/ranking", methods=["GET"])
+@login_required
 def ver_ranking():
     solo_activos = request.args.get("solo_activos") == "1"
     ranking = obtener_ranking_usuarios(solo_con_partidas=solo_activos)
@@ -179,6 +181,7 @@ def ver_ranking():
 
 
 @historial_bp.route("/historial", methods=["GET"])
+@login_required
 def ver_historial():
     usuario_id = session.get("usuario_id")
     filtro = request.args.get("filtro")
@@ -201,6 +204,7 @@ def ver_historial():
 
 
 @historial_bp.route("/api/ranking", methods=["GET"])
+@login_required
 def api_ranking():
     solo_activos = request.args.get("solo_activos") == "1"
     ranking = obtener_ranking_usuarios(solo_con_partidas=solo_activos)
@@ -208,6 +212,7 @@ def api_ranking():
 
 
 @historial_bp.route("/api/historial", methods=["GET"])
+@login_required
 def api_historial():
     solo_mias = request.args.get("mias") == "1"
     usuario_id = session.get("usuario_id") if solo_mias else None

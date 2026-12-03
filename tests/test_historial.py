@@ -176,8 +176,16 @@ def test_obtener_resumen_usuario(app):
     assert obtener_resumen_usuario(None) is None
 
 
+def test_rutas_ranking_y_historial_requieren_sesion(client):
+    for ruta in ("/ranking", "/historial", "/api/ranking", "/api/historial"):
+        resp = client.get(ruta)
+        assert resp.status_code == 302
+        assert "/login" in resp.headers["Location"]
+
+
 def test_rutas_ranking_y_historial_html(client):
-    _, _, ana, beto, carlos, inactivo = _crear_datos_historial()
+    _, _, ana, _, carlos, inactivo = _crear_datos_historial()
+    client.post("/login", data={"identificador": ana.username, "password": "clave123"})
 
     resp_rank = client.get("/ranking")
     html_rank = resp_rank.get_data(as_text=True)
@@ -191,15 +199,7 @@ def test_rutas_ranking_y_historial_html(client):
     assert resp_activos.status_code == 200
     assert inactivo.username not in html_activos
 
-    # Sin sesión: /historial?filtro=mias muestra todas
-    resp_hist_anon = client.get("/historial?filtro=mias")
-    html_hist_anon = resp_hist_anon.get_data(as_text=True)
-    assert resp_hist_anon.status_code == 200
-    assert "Sala Ranking" in html_hist_anon
-    assert "Empate" in html_hist_anon
-
     # Con sesión de ana: /historial por defecto filtra sus 2 partidas
-    client.post("/login", data={"identificador": ana.username, "password": "clave123"})
     resp_hist_ana = client.get("/historial")
     html_hist_ana = resp_hist_ana.get_data(as_text=True)
     assert resp_hist_ana.status_code == 200
@@ -209,11 +209,16 @@ def test_rutas_ranking_y_historial_html(client):
 
     # Con filtro=todas sí aparece el empate 4 - 4 de beto vs carlos
     resp_hist_todas = client.get("/historial?filtro=todas")
-    assert "4 - 4" in resp_hist_todas.get_data(as_text=True)
+    html_hist_todas = resp_hist_todas.get_data(as_text=True)
+    assert resp_hist_todas.status_code == 200
+    assert "Sala Ranking" in html_hist_todas
+    assert "Empate" in html_hist_todas
+    assert "4 - 4" in html_hist_todas
 
 
 def test_api_ranking_y_historial_json(client):
     _, _, ana, _, carlos, _ = _crear_datos_historial()
+    client.post("/login", data={"identificador": ana.username, "password": "clave123"})
 
     resp_rank = client.get("/api/ranking?solo_activos=1")
     assert resp_rank.status_code == 200
@@ -225,7 +230,6 @@ def test_api_ranking_y_historial_json(client):
     assert resp_hist_all.status_code == 200
     assert len(resp_hist_all.get_json()["partidas"]) == 3
 
-    client.post("/login", data={"identificador": ana.username, "password": "clave123"})
     resp_hist_mias = client.get("/api/historial?mias=1")
     assert resp_hist_mias.status_code == 200
     partidas_ana = resp_hist_mias.get_json()["partidas"]
