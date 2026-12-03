@@ -1,49 +1,73 @@
 {% extends "base.html" %}
 
-{% block title %}Partida - {{ sala.nombre }} | Memorama PvP{% endblock %}
+{% block title %}Partida - {{ sala.nombre }} | MEMORAMAS PERRONES{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/rooms.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+<script>document.addEventListener("DOMContentLoaded", () => document.body.classList.add("auth-page"));</script>
+{% endblock %}
 
 {% block content %}
-<section
-    id="game-container"
-    data-sala-id="{{ sala.id }}"
-    data-usuario-id="{{ usuario_id }}">
+<div class="nieve" aria-hidden="true"></div>
 
-    <h1>Partida: {{ sala.nombre }}</h1>
+<div class="escena">
+  <section class="portada"
+           id="game-container"
+           data-sala-id="{{ sala.id }}"
+           data-usuario-id="{{ usuario_id }}"
+           data-static-url="{{ url_for('static', filename='') }}">
 
-    <div id="marcador" style="display: flex; gap: 24px; margin-bottom: 16px;">
-        <div>
-            <strong id="j1-nombre">{{ estado_inicial.jugador1.username }}</strong>:
-            <span id="j1-puntos">{{ estado_inicial.jugador1.puntos }}</span> pts
-        </div>
-        <div>
-            <strong id="j2-nombre">{{ estado_inicial.jugador2.username }}</strong>:
-            <span id="j2-puntos">{{ estado_inicial.jugador2.puntos }}</span> pts
-        </div>
+    <header class="portada-titulo">
+      <div class="focos" aria-hidden="true"></div>
+      <h1 class="glitter">{{ sala.nombre }}</h1>
+      <p class="lema2k">~*~ partida en curso, ¡suerte! ~*~</p>
+    </header>
+
+    <!-- Marcador -->
+    <div class="marcador-retro">
+      <div class="jugador-panel" id="j1-panel">
+        <strong id="j1-nombre">{{ estado_inicial.jugador1.username }}</strong>
+        <span class="puntos" id="j1-puntos">{{ estado_inicial.jugador1.puntos }}</span> pts
+      </div>
+      <div class="vs-retro">VS</div>
+      <div class="jugador-panel" id="j2-panel">
+        <strong id="j2-nombre">{{ estado_inicial.jugador2.username }}</strong>
+        <span class="puntos" id="j2-puntos">{{ estado_inicial.jugador2.puntos }}</span> pts
+      </div>
     </div>
 
-    <p id="turno-indicador" style="font-weight: bold; font-size: 18px;">
-        Cargando turno...
-    </p>
-    
-    <button type="button" id="rendirse-btn" class="room-button">
-        🏳 Rendirse
-    </button>
+    <p id="turno-indicador" class="turno-retro">Cargando turno...</p>
+    <p id="game-message" class="room-message" role="status" aria-live="polite"></p>
 
-    <p id="game-message" class="room-message"></p>
+    <!-- Tablero -->
+    <section class="caja-retro tablero-caja">
+      <h2>.::TABLERO::.</h2>
+      <div class="contenido">
+        <div id="tablero"></div>
+      </div>
+    </section>
 
-    <div
-        id="tablero"
-        style="display: grid; grid-template-columns: repeat(6, 100px); gap: 10px; margin: 20px 0;">
+    <div class="acciones-juego">
+      <button type="button" id="rendirse-btn" class="boton-abandonar">🏳 Rendirse</button>
     </div>
 
-    <div id="panel-fin" style="display: none; padding: 16px; border: 1px solid #ccc; border-radius: 8px;">
-        <h2 id="texto-ganador"></h2>
-        <a href="{{ url_for('rooms.listar_salas') }}" class="room-button">
-            Volver a salas
-        </a>
-    </div>
+    <!-- Fin de partida (el JS lo muestra) -->
+    <section id="panel-fin" class="caja-retro" style="display: none;">
+      <h2>.::FIN DE LA PARTIDA::.</h2>
+      <div class="contenido">
+        <p id="texto-ganador"></p>
+        <a href="{{ url_for('rooms.listar_salas') }}" class="boton2k">Volver a salas »</a>
+      </div>
+    </section>
+  </section>
 
-</section>
+  <div class="pie2k">
+    <p>Optimizado para Internet Explorer 6 a 1024x768 · © 2006 Memoramas Perrones ❄ Feliz Navidad xD</p>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
