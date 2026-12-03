@@ -330,3 +330,62 @@ body.auth-page {
   .meme { max-width: 380px; justify-self: center; }
   .portada-titulo .focos { left: -40px; right: -40px; top: -70px; height: 140px; }
 }
+
+/* ================================================= */
+/* ===== Página principal con sesión iniciada ====== */
+/* ================================================= */
+.col-centro {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Cajas del menú */
+.menu-opcion .contenido { text-align: center; }
+.menu-opcion p { margin: 0 0 8px; }
+.menu-opcion .boton2k {
+  margin: 4px auto 0;
+  text-decoration: none;
+  text-align: center;
+}
+
+/* Mi perfil */
+.usuario-info .contenido { text-align: center; }
+.avatar {
+  width: 64px;
+  height: 64px;
+  margin: 4px auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: bold 28px Verdana, sans-serif;
+  color: #fff;
+  background: linear-gradient(180deg, #4fb0ff, #0058c8);
+  border: 3px outset #b9d4f0;
+}
+.usuario-nombre { font: bold 13px Verdana, sans-serif; color: #0b3d91; }
+.insignia {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 6px;
+  font: bold 10px Verdana, sans-serif;
+  border: 2px outset;
+}
+.insignia.jugador { background: #e0f0ff; color: #003399; border-color: #b9d4f0; }
+.insignia.admin   { background: #ffe066; color: #5c3d00; border-color: #ffd000; }
+
+/* Botón gris estilo Windows 98 para salir */
+.boton-salir {
+  margin-top: 12px;
+  padding: 4px 14px;
+  font: 11px Tahoma, sans-serif;
+  background: #c0c0c0;
+  border: 3px outset #ffffff;
+  cursor: pointer;
+}
+.boton-salir:active { border-style: inset; }
+
+@media (max-width: 900px) {
+  .col-centro { grid-column: 1; }
+}

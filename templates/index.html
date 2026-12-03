@@ -2,46 +2,46 @@
 
 {% block title %}.::MEMORAMAS PERRONES::. inicio{% endblock %}
 
-{# La barra de arriba solo se muestra si hay sesión iniciada #}
-{% block header %}
-  {% if session.get("usuario_id") %}{{ super() }}{% endif %}
-{% endblock %}
+{# Sin barra de arriba en la página principal #}
+{% block header %}{% endblock %}
 
-{# El estilo navideño solo se carga para visitantes #}
 {% block head %}
-  {% if not session.get("usuario_id") %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
-    <script>document.addEventListener("DOMContentLoaded", () => document.body.classList.add("auth-page"));</script>
-  {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+  <script>document.addEventListener("DOMContentLoaded", () => document.body.classList.add("auth-page"));</script>
 {% endblock %}
 
 {% block content %}
-  {% if not session.get("usuario_id") %}
-    <!-- ===== Portada para visitantes ===== -->
-    <div class="nieve" aria-hidden="true"></div>
+  <div class="nieve" aria-hidden="true"></div>
 
-    <div class="escena">
-      <div class="portada">
+  <div class="escena">
+    <div class="portada">
 
-        <header class="portada-titulo">
-          <div class="focos" aria-hidden="true"></div>
-          <h1 class="glitter">MEMORAMAS PERRONES</h1>
-          <p class="lema2k">~*~ felices fiestas d parte del staff ~*~</p>
-        </header>
+      <header class="portada-titulo">
+        <div class="focos" aria-hidden="true"></div>
+        <h1 class="glitter">MEMORAMAS PERRONES</h1>
+        <p class="lema2k">~*~ felices fiestas d parte del staff ~*~</p>
+      </header>
 
+      {% if not session.get("usuario_id") %}
         <div class="marquesina">
           <span>★ Bienvenid@ a Memoramas Perrones ★ Reta a tus compas en tiempo real ★ Ahora con ranking e historial ★ Feliz Navidad xD ★</span>
         </div>
+      {% else %}
+        <div class="marquesina">
+          <span>★ Ke onda {{ session.get("username") }}!! ★ Elige una sala y demuestra quién manda ★ Revisa tu lugar en el ranking ★ Feliz Navidad xD ★</span>
+        </div>
+      {% endif %}
 
-        {% with messages = get_flashed_messages() %}
-          {% for msg in messages %}
-            <div class="alerta2k info">{{ msg }}</div>
-          {% endfor %}
-        {% endwith %}
+      {% with messages = get_flashed_messages() %}
+        {% for msg in messages %}
+          <div class="alerta2k info">{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
 
+      {% if not session.get("usuario_id") %}
+        <!--VISITANTE-->
         <div class="portada-cuerpo">
 
-          <!-- Izquierda -->
           <aside class="col-izq">
             <section class="caja-retro">
               <h2>.::¿CÓMO SE JUEGA?::.</h2>
@@ -83,17 +83,15 @@
                     <figcaption>Vocaloid</figcaption>
                   </figure>
                 </div>
-                <p class="y-mas">y más!!!</p>
+                <p class="y-mas">...¡y más!</p>
               </div>
             </section>
           </aside>
 
-          <!-- Centro -->
           <img class="meme"
                src="{{ url_for('static', filename='images/meme-inicio.jpg') }}"
                alt="Meme: Encuentra más pares que tu rival. Inicia sesión o crea una cuenta para comenzar a jugar.">
 
-          <!-- Derecha -->
           <aside class="col-der">
             <section class="caja-retro caja-jugar">
               <h2>.::¡A JUGAR!::.</h2>
@@ -107,62 +105,100 @@
             <section class="caja-retro">
               <h2>.::NOVEDADES::.</h2>
               <div class="contenido">
-                <div class="novedad"><span class="fecha">03/12</span> ¡Ya salió el ranking y el historial de partidas! (Gracias Yahir Omar)</div>
+                <div class="novedad"><span class="fecha">03/12</span> ¡Ya salió el ranking y el historial de partidas!</div>
                 <div class="novedad"><span class="fecha">01/12</span> Llegó la edición navideña ❄</div>
-                <div class="novedad"><span class="fecha">28/11</span> Nuevas categorías: Sanrio y Vocaloid</div>
+                <div class="novedad"><span class="fecha">28/11</span> Nuevas categorías: Sanrio y Vocaloid ^^</div>
               </div>
             </section>
           </aside>
         </div>
-      </div>
 
-      <div class="pie2k">
-        <p>Eres el visitante número <span class="contador">004269</span> · <span class="online">●</span> 6 personas en línea</p>
-        <p>Optimizado para Internet Explorer 6 a 1024x768 · © 2006 Memoramas Perrones ❄ Feliz Navidad y próspero año nuevo xD</p>
-      </div>
+      {% else %}
+        <!-- CON SESIÓN -->
+        <div class="portada-cuerpo">
+
+          <!-- Izquierda: perfil -->
+          <aside class="col-izq">
+            <section class="caja-retro usuario-info">
+              <h2>.::MI PERFIL::.</h2>
+              <div class="contenido">
+                <div class="avatar">{{ session.get("username", "?")[:1] | upper }}</div>
+                <div class="usuario-nombre">{{ session.get("username") }}</div>
+                {% if session.get("rol") == "admin" %}
+                  <span class="insignia admin">★ Administrador</span>
+                {% else %}
+                  <span class="insignia jugador">Jugador</span>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('auth.logout') }}">
+                  <button type="submit" class="boton-salir">Cerrar sesión</button>
+                </form>
+              </div>
+            </section>
+          </aside>
+
+          <!-- CENTRO - MENÚ -->
+          <div class="col-centro">
+            <section class="caja-retro menu-opcion">
+              <h2>.::SALAS DE JUEGO::.</h2>
+              <div class="contenido">
+                <p>Únete a una sala disponible o crea una partida contra otro jugador en tiempo real.</p>
+                <a class="boton2k" href="/salas">Ir a salas »</a>
+              </div>
+            </section>
+
+            <section class="caja-retro menu-opcion">
+              <h2>.::PUNTUACIONES::.</h2>
+              <div class="contenido">
+                <p>Consulta el ranking de jugadores y descubre quién es el más perrón.</p>
+                <a class="boton2k" href="/ranking">Ver puntuaciones »</a>
+              </div>
+            </section>
+
+            <section class="caja-retro menu-opcion">
+              <h2>.::HISTORIAL::.</h2>
+              <div class="contenido">
+                <p>Revisa tus partidas terminadas y contra quién ganaste (o perdiste xD).</p>
+                <a class="boton2k" href="/historial">Ver historial »</a>
+              </div>
+            </section>
+
+            {% if session.get("rol") == "admin" %}
+              <section class="caja-retro menu-opcion">
+                <h2>.::ADMINISTRACIÓN::.</h2>
+                <div class="contenido">
+                  <p>Gestiona las categorías y las parejas de cartas disponibles en el juego.</p>
+                  <a class="boton2k" href="/admin/categorias/">Administrar categorías »</a>
+                </div>
+              </section>
+            {% endif %}
+          </div>
+
+          <!-- NOVEDADES Y TIPS -->
+          <aside class="col-der">
+            <section class="caja-retro">
+              <h2>.::NOVEDADES::.</h2>
+              <div class="contenido">
+                <div class="novedad"><span class="fecha">03/12</span> ¡Ya salió el ranking y el historial de partidas! (Gracias Yahir Omar otra vez jaja lol)</div>
+                <div class="novedad"><span class="fecha">01/12</span> Llegó la edición navideña ❄</div>
+                <div class="novedad"><span class="fecha">28/11</span> Nuevas categorías: Sanrio y Vocaloid</div>
+              </div>
+            </section>
+
+            <section class="caja-retro">
+              <h2>.::TIP DEL DÍA::.</h2>
+              <div class="contenido">
+                Fíjate bien en las cartas que voltea tu rival: también te sirven a ti ;)
+              </div>
+            </section>
+          </aside>
+        </div>
+      {% endif %}
     </div>
 
-  {% else %}
-    <!-- ===== Con sesión iniciada (igual que antes) ===== -->
-    {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        {% for msg in messages %}
-          <div class="alert alert-info">{{ msg }}</div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
-
-    <section class="home-hero">
-      <h1>MEMORAMAS PERRONES</h1>
-      <p>
-        Hola, <strong>{{ session.get("username") }}</strong>
-        <span class="badge {% if session.get('rol') == 'admin' %}badge-admin{% endif %}">
-          {% if session.get("rol") == "admin" %}Administrador{% else %}Jugador{% endif %}
-        </span>
-      </p>
-      <p>Elige a dónde quieres ir para empezar.</p>
-    </section>
-
-    <section class="home-grid">
-      <article class="home-card">
-        <h2>Salas de juego</h2>
-        <p>Únete a una sala disponible o crea una partida contra otro jugador en tiempo real.</p>
-        <a class="btn btn-primary" href="/salas">Ir a salas</a>
-      </article>
-
-      <article class="home-card">
-        <h2>Tablero de puntuaciones</h2>
-        <p>Consulta el ranking de jugadores y el historial de partidas terminadas.</p>
-        <a class="btn btn-secondary" href="/ranking">Ver puntuaciones</a>
-      </article>
-
-      {% if session.get("rol") == "admin" %}
-        <article class="home-card">
-          <h2>Administración (CRUD)</h2>
-          <p>Gestiona las categorías y las parejas de cartas disponibles en el juego.</p>
-          <a class="btn btn-primary" href="/admin/categorias/">Administrar categorías</a>
-        </article>
-      {% endif %}
-    </section>
-  {% endif %}
+    <div class="pie2k">
+      <p>Eres el visitante número <span class="contador">004269</span> · <span class="online">●</span> 6 personas en línea</p>
+      <p>Optimizado para Internet Explorer 6 a 1024x768 · © 2006 Memoramas Perrones ❄ Feliz Navidad y próspero año nuevo xD</p>
+    </div>
+  </div>
 {% endblock %}
