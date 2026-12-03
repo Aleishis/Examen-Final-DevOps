@@ -6,9 +6,9 @@
 
     <title>
         {% if modo == "crear" %}
-            Nueva categoría | Memorama
+            Nueva categoría | MEMORAMAS PERRONES
         {% else %}
-            {{ categoria.nombre }} | Memorama
+            {{ categoria.nombre }} | MEMORAMAS PERRONES
         {% endif %}
     </title>
 
@@ -16,9 +16,20 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/categories.css') }}"
     >
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/categories-retro.css') }}">
+
 </head>
 
-<body>
+<body class="cr-retro">
+<div class="cr-nieve" aria-hidden="true"></div>
+
+<header class="cr-titulo">
+    <div class="cr-focos" aria-hidden="true"></div>
+    <h1 class="cr-glitter">ADMINISTRACIÓN</h1>
+    <p class="cr-lema">~*~ categorías y cartas del memorama ~*~</p>
+</header>
+
 <div class="contenedor">
 
     {% with mensajes = get_flashed_messages(with_categories=true) %}

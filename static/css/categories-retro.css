@@ -1,0 +1,192 @@
+/* =="PIEL" RETRO NAVIDEÑA (CARGA 1RO EL CSS Y DPS ESTE */
+
+/*Fondo, nieve y título*/
+body.cr-retro {
+  margin: 0;
+  min-height: 100vh;
+  padding: 30px 20px;
+  font-family: Verdana, Tahoma, sans-serif;
+  color: #0b1f44;
+  background: radial-gradient(ellipse at top, #1e4f8f 0%, #0b1f44 55%, #050d1f 100%) fixed;
+}
+
+.cr-nieve {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("../images/navidad/copos.gif") repeat;
+  background-size: 250px 471px;
+  filter: brightness(1.6);
+  animation: cr-nevar 12s linear infinite;
+}
+@keyframes cr-nevar {
+  from { background-position: 0 0; }
+  to   { background-position: 40px 471px; }
+}
+
+.cr-titulo {
+  position: relative;
+  width: fit-content;
+  min-width: 460px;
+  max-width: 100%;
+  margin: 70px auto 20px;
+  padding: 24px 48px;
+  text-align: center;
+  border: 4px outset #7fa6d6;
+  background-color: #12336b;
+  background-image:
+    linear-gradient(45deg, #163c7a 25%, transparent 25%, transparent 75%, #163c7a 75%),
+    linear-gradient(45deg, #163c7a 25%, transparent 25%, transparent 75%, #163c7a 75%);
+  background-size: 4px 4px;
+  background-position: 0 0, 2px 2px;
+  box-shadow: 8px 8px 0 #021030;
+}
+.cr-focos {
+  position: absolute;
+  top: -110px;
+  left: -220px;
+  right: -220px;
+  height: 220px;
+  z-index: -1;
+  pointer-events: none;
+  background: url("../images/navidad/focos.gif") no-repeat center 50% / 100% auto;
+}
+.cr-glitter {
+  margin: 0;
+  font: bold 40px Verdana, Tahoma, sans-serif;
+  letter-spacing: 3px;
+  color: #dfe8f3;
+  text-shadow:
+    1px 1px 0 #b9d4f0,
+    2px 2px 0 #7fa6d6,
+    3px 3px 0 #0b3d91,
+    4px 4px 0 #0b3d91,
+    5px 5px 0 #021030;
+}
+.cr-lema { margin: 12px 0 0; font: 11px Verdana, sans-serif; letter-spacing: 1px; color: #b9d4f0; }
+
+/* Botón azul brilloso para volver al inicio */
+.cr-nav { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto 16px; }
+.cr-boton-volver {
+  display: inline-block;
+  padding: 6px 22px;
+  font: bold 12px Verdana, sans-serif;
+  color: #fff;
+  text-decoration: none;
+  border: 1px solid #003a8c;
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.1) 50%, transparent 51%),
+    linear-gradient(180deg, #4fb0ff, #0058c8);
+  text-shadow: 0 -1px 0 #002a66;
+}
+.cr-boton-volver:hover { filter: brightness(1.15); }
+
+/* CAJA PRINCIPAL */
+.contenedor {
+  position: relative;
+  z-index: 1;
+  padding: 20px;
+  background: #dfe8f3;
+  border: 4px outset #b9d4f0;
+  box-shadow: 8px 8px 0 #021030;
+}
+/* Todo cuadrado, como en los 2000 */
+.contenedor * { border-radius: 0 !important; }
+
+.contenedor h1,
+.contenedor h2,
+.contenedor h3 { font-family: Verdana, sans-serif; color: #0b3d91; }
+
+/* Campos */
+.contenedor input,
+.contenedor select {
+  padding: 5px 8px;
+  font: 12px Tahoma, sans-serif;
+  background: #fff;
+  border: 2px inset #b9d4f0;
+}
+
+/* Botones grises tipo Windows 98 */
+.contenedor button,
+.contenedor .boton {
+  padding: 5px 12px;
+  font: 12px Tahoma, sans-serif;
+  color: #000;
+  background: #c0c0c0;
+  border: 2px outset #ffffff;
+}
+.contenedor button:active,
+.contenedor .boton:active { border-style: inset; }
+.contenedor button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Botón verde de agregar */
+.contenedor .boton-agregar {
+  font-weight: bold;
+  color: #fff;
+  border: 1px solid #0a5c0a;
+  border-radius: 12px !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.1) 50%, transparent 51%),
+    linear-gradient(180deg, #5fd35f, #1e8a1e);
+}
+/* Botones rojos de eliminar */
+.contenedor .boton-eliminar {
+  font-weight: bold;
+  color: #fff;
+  border: 2px outset #f3b6a5;
+  background: linear-gradient(180deg, #e88a6f, #c7401d);
+}
+/* Botones azules de editar y guardar */
+.contenedor .boton-editar-categoria,
+.contenedor .boton-guardar-cambios {
+  font-weight: bold;
+  color: #fff;
+  border: 1px solid #003a8c;
+  border-radius: 12px !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.1) 50%, transparent 51%),
+    linear-gradient(180deg, #4fb0ff, #0058c8);
+}
+
+/* Filtros */
+.contenedor .filtros { background: #eef4fb; border: 2px inset #b9d4f0; }
+
+/* Tarjetas de categorías y de parejas */
+.contenedor .tarjeta,
+.contenedor .pareja-tarjeta {
+  background: #fff;
+  border: 3px outset #b9d4f0;
+  box-shadow: 4px 4px 0 rgba(2, 16, 48, 0.6);
+}
+.contenedor .tarjeta-clicable:hover { outline: 2px dashed #0058c8; }
+
+/* Etiquetas (activa, inactiva, dificultades) */
+.contenedor .estado,
+.contenedor .estado-detalle,
+.contenedor .dificultad {
+  font: bold 11px Verdana, sans-serif;
+  border: 2px outset #d9d9e3;
+}
+
+/* Mensajes */
+.contenedor .mensaje { font: bold 12px Verdana, sans-serif; border: 2px solid; }
+
+/* Sin resultados */
+.contenedor .vacio { background: #fff; border: 2px inset #b9d4f0; }
+
+/* Ventanita de confirmación */
+.dialogo-confirmacion {
+  font: 12px Tahoma, sans-serif;
+  background: #ece9d8;
+  border: 3px solid #0054e3;
+  box-shadow: 6px 6px 0 #021030;
+}
+.dialogo-confirmacion h2 { color: #0b3d91; }
+
+@media (max-width: 600px) {
+  .cr-titulo { min-width: 0; padding: 20px 16px; }
+  .cr-glitter { font-size: 26px; }
+  .cr-focos { left: -40px; right: -40px; top: -70px; height: 140px; }
+}

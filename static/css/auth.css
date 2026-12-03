@@ -736,3 +736,22 @@ a.boton-chico { display: inline-block; text-decoration: none; }
   .portada-titulo.titulo-ancho { min-width: 0; padding: 20px 16px; }
   .portada-titulo.titulo-ancho .glitter { font-size: 28px; }
 }
+
+
+/* **** REGISTRO **** */
+
+.login-retro input[type=email] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px;
+  font: 12px Tahoma, sans-serif;
+  background: #fff;
+  border: 2px inset #b9d4f0;
+}
+.login-retro .ayuda {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  color: #555;
+  font-style: italic;
+}
