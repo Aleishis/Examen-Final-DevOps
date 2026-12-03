@@ -101,6 +101,10 @@ from auth import auth_bp  # noqa: E402
 
 app.register_blueprint(auth_bp)
 
+from resultados import resultados_bp  # noqa: E402
+
+app.register_blueprint(resultados_bp)
+
 
 if __name__ == "__main__":
     socketio.run(
