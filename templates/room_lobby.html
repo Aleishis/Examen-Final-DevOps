@@ -30,7 +30,7 @@
 
     <div class="lobby-grid">
 
-      <!-- ===== Izquierda: configuración ===== -->
+      <!-- IZQ CONFIG -->
       <div class="lobby-col">
         <section class="caja-retro">
           <h2>.::CONFIGURACIÓN DE LA PARTIDA::.</h2>
@@ -49,7 +49,7 @@
                       <option value="{{ opcion.id }}"
                               data-difficulties="{{ opcion.dificultades|join(',') }}"
                               {% if opcion.id == sala.categoria_id %}selected{% endif %}>
-                        {{ opcion.nombre }} ({{ opcion.cantidad_pares }} parejas)
+                        {{ opcion.nombre }}
                       </option>
                     {% endfor %}
                   </select>

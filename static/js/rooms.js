@@ -167,9 +167,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const mensaje = document.getElementById("lobby-message");
 
         const difficultyLabels = {
-            facil: "Facil",
-            media: "Media",
-            dificil: "Dificil"
+            facil: "Facil (9-12 pares)",
+            media: "Media (15-22 pares)",
+            dificil: "Dificil(25 o más pares)"
         };
 
 
