@@ -11,6 +11,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const msgEl = document.getElementById("game-message");
     const panelFinEl = document.getElementById("panel-fin");
     const textoGanadorEl = document.getElementById("texto-ganador");
+    const rendirseBtn = document.getElementById("rendirse-btn");
+
+    if (rendirseBtn) {
+        rendirseBtn.addEventListener("click", () => {
+            if (!confirm("¿Seguro que quieres rendirte? La victoria será para tu rival.")) {
+                return;
+            }
+            rendirseBtn.disabled = true;
+            socket.emit("rendirse", { sala_id: salaId });
+        });
+    }
 
     const socket = io();
 
@@ -21,6 +32,9 @@ document.addEventListener("DOMContentLoaded", () => {
     socket.on("error_juego", datos => {
         if (msgEl) {
             msgEl.textContent = datos.mensaje || "Error en la partida.";
+            if (rendirseBtn) {
+            rendirseBtn.disabled = false;
+        }
         }
     });
 
@@ -50,7 +64,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (estado.terminada) {
             panelFinEl.style.display = "block";
-            if (estado.empate) {
+            if (rendirseBtn) {
+                rendirseBtn.style.display = "none";
+            }
+            if (estado.rendido_id) {
+                textoGanadorEl.textContent = Number(estado.rendido_id) === usuarioId
+                    ? "Te rendiste. ¡Suerte para la próxima!"
+                    : "¡Tu rival se rindió! Ganaste la partida.";
+            } else if (estado.empate) {
                 textoGanadorEl.textContent = "¡Empate!";
             } else if (Number(estado.ganador_id) === usuarioId) {
                 textoGanadorEl.textContent = "¡Ganaste la partida!";
