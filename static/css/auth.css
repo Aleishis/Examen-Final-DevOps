@@ -437,3 +437,101 @@ body.auth-page {
   text-align: center;
   font-weight: bold;
 }
+
+
+/* **** SALA DE ESPERA **** */
+
+.lobby-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.lobby-col { display: flex; flex-direction: column; gap: 16px; }
+
+.titulo-insignia { margin-top: 10px; }
+
+/* Campos del formulario de configuración */
+.campo-retro { margin-bottom: 10px; }
+.campo-retro label { display: block; margin-bottom: 3px; font-weight: bold; }
+.campo-retro select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px;
+  font: 12px Tahoma, sans-serif;
+  background: #fff;
+  border: 2px inset #b9d4f0;
+}
+.nota-retro { margin: 8px 0 0; color: #555; font-style: italic; }
+.dato-retro { margin: 4px 0; }
+
+/* Lista de jugadores */
+.jugador-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px dotted #7fa6d6;
+}
+.jugador-nombre {
+  margin-right: 6px;
+  font: bold 13px Verdana, sans-serif;
+  color: #0b3d91;
+}
+.insignia.participante { background: #e0f0ff; color: #003399; border-color: #b9d4f0; }
+.insignia.listo        { background: #d9ffd9; color: #0a6b0a; border-color: #9be09b; }
+.insignia.no-listo     { background: #ffe0e0; color: #a30000; border-color: #f0a0a0; }
+
+.esperando-jugador {
+  margin-top: 8px;
+  padding: 8px;
+  text-align: center;
+  font-style: italic;
+  color: #555;
+  border: 2px dashed #7fa6d6;
+  animation: parpadeo-suave 1.4s steps(1) infinite;
+}
+@keyframes parpadeo-suave { 50% { opacity: 0.4; } }
+
+/* Botón chico gris (transferir anfitrión) */
+.boton-chico {
+  padding: 3px 10px;
+  font: 11px Tahoma, sans-serif;
+  color: #000;
+  background: #c0c0c0;
+  border: 2px outset #ffffff;
+  cursor: pointer;
+}
+.boton-chico:active   { border-style: inset; }
+.boton-chico:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Caja de "¿Listos?" */
+.estado-partida .contenido { text-align: center; }
+.estado-partida .boton2k { margin: 10px auto 0; }
+
+/* Botón rojo de abandonar */
+.boton-abandonar {
+  display: block;
+  margin: 12px auto 0;
+  padding: 5px 16px;
+  font: bold 11px Tahoma, sans-serif;
+  color: #fff;
+  background: linear-gradient(180deg, #e88a6f, #c7401d);
+  border: 2px outset #f3b6a5;
+  cursor: pointer;
+}
+.boton-abandonar:active   { border-style: inset; }
+.boton-abandonar:disabled { opacity: 0.6; cursor: not-allowed; }
+
+#lobby-message.room-message {
+  margin-top: 10px;
+  text-align: center;
+  font-weight: bold;
+}
+
+@media (max-width: 760px) {
+  .lobby-grid { grid-template-columns: 1fr; }
+}
