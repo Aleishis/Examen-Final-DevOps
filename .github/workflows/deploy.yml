@@ -101,6 +101,10 @@ jobs:
             export IMAGE_TAG
             docker compose -f docker-compose.prod.yml pull web
             docker compose -f docker-compose.prod.yml up -d --remove-orphans
+            # Esquema de la BD al día (Flask-Migrate) y datos iniciales.
+            # Ambos son idempotentes: se pueden correr en cada despliegue.
+            docker compose -f docker-compose.prod.yml exec -T web flask --app main db upgrade
+            docker compose -f docker-compose.prod.yml exec -T web python seed.py
             echo "$IMAGE_TAG" > .current_tag
             docker logout ghcr.io
             docker image prune -f

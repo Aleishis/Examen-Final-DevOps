@@ -182,28 +182,30 @@ def seed_database():
             # Guardar categorías y parejas antes de crear salas
             db.session.flush()
 
-            # 2.5 Asignar portadas mediante el ID de una pareja
+            # 2.5 Asignar portadas mediante el nombre de una pareja.
+            # No se usan IDs fijos: MySQL no garantiza IDs consecutivos
+            # (innodb_autoinc_lock_mode=2), así que cambian entre bases.
             PORTADAS = {
-                "Creepypastas": 15,
-                "Frutas": 37,
-                "Dragon Ball": 57,
-                "Paw Patrol": 69,
-                "Sanrio": 83,
-                "Vocaloid": 103,
+                "Creepypastas": "Slender Man",
+                "Frutas": "Manzana",
+                "Dragon Ball": "goku",
+                "Paw Patrol": "chase",
+                "Sanrio": "melody",
+                "Vocaloid": "miku",
             }
 
-            for nombre_categoria, pareja_id in PORTADAS.items():
+            for nombre_categoria, nombre_pareja in PORTADAS.items():
                 categoria = categorias_db[nombre_categoria]
 
                 pareja = ParejaCarta.query.filter_by(
-                    id=pareja_id,
+                    nombre=nombre_pareja,
                     categoria_id=categoria.id,
                 ).first()
 
                 if pareja is None:
                     raise ValueError(
-                        f"La pareja con ID {pareja_id} no existe "
-                        f"o no pertenece a la categoría {nombre_categoria}"
+                        f"La pareja '{nombre_pareja}' no existe "
+                        f"en la categoría {nombre_categoria}"
                     )
 
                 categoria.portada_id = pareja.id
