@@ -135,6 +135,7 @@ def serializar_estado_juego(sala_id):
         "terminada": juego["terminada"],
         "ganador_id": juego["ganador_id"],
         "empate": juego["empate"],
+        "rendido_id": juego.get("rendido_id"),
         "cartas": cartas_publicas,
     }
 
@@ -213,14 +214,40 @@ def resolver_par_fallido(sala_id):
     return True
 
 
-def finalizar_y_guardar_partida(juego):
+def rendirse(sala_id, usuario_id):
+    """El jugador que se rinde pierde y la victoria es para su rival."""
+    juego = partidas_activas.get(int(sala_id))
+    if juego is None:
+        return False, "No hay una partida activa en esta sala."
+
+    if juego["terminada"]:
+        return False, "La partida ya ha finalizado."
+
+    j1_id = juego["jugador1_id"]
+    j2_id = juego["jugador2_id"]
+    if usuario_id not in (j1_id, j2_id):
+        return False, "No participas en esta partida."
+
+    rival_id = j2_id if usuario_id == j1_id else j1_id
+
+    juego["bloqueado"] = False
+    juego["seleccionadas"] = []
+    juego["rendido_id"] = usuario_id
+    finalizar_y_guardar_partida(juego, ganador_forzado=rival_id)
+    return True, {"accion": "rendicion"}
+
+
+def finalizar_y_guardar_partida(juego, ganador_forzado=None):
     """Determina al ganador, guarda la partida en BD y libera la sala."""
     j1_id = juego["jugador1_id"]
     j2_id = juego["jugador2_id"]
     p1 = juego["puntuaciones"][j1_id]
     p2 = juego["puntuaciones"][j2_id]
 
-    if p1 > p2:
+    if ganador_forzado is not None:
+        ganador_id = ganador_forzado
+        empate = False
+    elif p1 > p2:
         ganador_id = j1_id
         empate = False
     elif p2 > p1:

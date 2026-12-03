@@ -4,7 +4,7 @@ from extensions import db
 def test_index_responde_200(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "Memorama PvP".encode() in response.data
+    assert "MEMORAMAS PERRONES".encode() in response.data
 
 
 def test_health_ok_con_base_de_datos(client):

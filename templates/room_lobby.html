@@ -1,288 +1,158 @@
-
 {% extends "base.html" %}
 
-{% block title %}{{ sala.nombre }} | Memorama PvP{% endblock %}
+{% block title %}{{ sala.nombre }} | MEMORAMAS PERRONES{% endblock %}
+
+{% block header %}{% endblock %}
 
 {% block head %}
-<link rel="stylesheet"
-      href="{{ url_for('static', filename='css/rooms.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/rooms.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+<script>document.addEventListener("DOMContentLoaded", () => document.body.classList.add("auth-page"));</script>
 {% endblock %}
 
 {% block content %}
+<div class="nieve" aria-hidden="true"></div>
 
-<section
-    class="lobby-page"
-    data-sala-id="{{ sala.id }}"
-    data-usuario-id="{{ usuario_id }}">
+<div class="escena">
+  <section class="portada lobby-page"
+           data-sala-id="{{ sala.id }}"
+           data-usuario-id="{{ usuario_id }}">
 
-    <div class="lobby-header">
-
-        <h1>{{ sala.nombre }}</h1>
-
-        <span class="room-status estado-{{ sala.estado }}">
-            {% if sala.estado == "esperando" %}
-                Esperando jugadores
-            {% elif sala.estado == "en_curso" %}
-                En curso
-            {% else %}
-                Disponible
-            {% endif %}
+    <header class="portada-titulo">
+      <div class="focos" aria-hidden="true"></div>
+      <h1 class="glitter">{{ sala.nombre }}</h1>
+      <div class="titulo-insignia">
+        <span class="insignia-sala estado-{{ sala.estado }}">
+          {% if sala.estado == "esperando" %}Esperando jugadores{% elif sala.estado == "en_curso" %}En curso{% else %}Disponible{% endif %}
         </span>
+      </div>
+    </header>
 
-    </div>
+    <div class="lobby-grid">
 
-    <div class="lobby-information">
+      <!-- IZQ CONFIG -->
+      <div class="lobby-col">
+        <section class="caja-retro">
+          <h2>.::CONFIGURACIÓN DE LA PARTIDA::.</h2>
+          <div class="contenido">
 
-{% if es_anfitrion and sala.estado != "en_curso" %}
+            {% if es_anfitrion and sala.estado != "en_curso" %}
+              <p class="dato-retro">Selecciona la categoria y dificultad de la partida.</p>
 
-    <section class="lobby-configuration">
+              <form id="room-config-form"
+                    data-config-url="{{ url_for('rooms.actualizar_configuracion', sala_id=sala.id) }}">
 
-        <h2>Configuracion de la partida</h2>
-
-        <p>
-            Selecciona la categoria y dificultad de la partida.
-        </p>
-
-        <form
-            id="room-config-form"
-            data-config-url="{{ url_for(
-                'rooms.actualizar_configuracion',
-                sala_id=sala.id
-            ) }}">
-
-            <div class="config-field">
-
-                <label for="category-select">
-                    Categoria de cartas
-                </label>
-
-                <select id="category-select" name="categoria_id" required>
-
+                <div class="campo-retro">
+                  <label for="category-select">Categoria de cartas:</label>
+                  <select id="category-select" name="categoria_id" required>
                     {% for opcion in categorias_configurables %}
-
-                        <option
-                            value="{{ opcion.id }}"
-                            data-difficulties="{{ opcion.dificultades|join(',') }}"
-                            {% if opcion.id == sala.categoria_id %}selected{% endif %}>
-
-                            {{ opcion.nombre }}
-                            ({{ opcion.cantidad_pares }} parejas)
-
-                        </option>
-
+                      <option value="{{ opcion.id }}"
+                              data-difficulties="{{ opcion.dificultades|join(',') }}"
+                              {% if opcion.id == sala.categoria_id %}selected{% endif %}>
+                        {{ opcion.nombre }}
+                      </option>
                     {% endfor %}
+                  </select>
+                </div>
 
-                </select>
+                <div class="campo-retro">
+                  <label for="difficulty-select">Dificultad:</label>
+                  <select id="difficulty-select" name="dificultad" required>
+                    <option value="facil" {% if sala.dificultad == "facil" %}selected{% endif %}>Facil</option>
+                    <option value="media" {% if sala.dificultad == "media" %}selected{% endif %}>Media</option>
+                    <option value="dificil" {% if sala.dificultad == "dificil" %}selected{% endif %}>Dificil</option>
+                  </select>
+                </div>
 
-            </div>
+                <button type="submit" class="boton2k" id="save-config">Guardar configuracion</button>
+              </form>
 
-            <div class="config-field">
+            {% else %}
+              <p class="dato-retro"><strong>Categoria:</strong> {{ categoria.nombre }}</p>
+              <p class="dato-retro"><strong>Dificultad:</strong> {{ sala.dificultad }}</p>
+              <p class="nota-retro">Solamente el anfitrion puede modificar la configuracion.</p>
+            {% endif %}
 
-                <label for="difficulty-select">
-                    Dificultad
-                </label>
+          </div>
+        </section>
+      </div>
 
-                <select id="difficulty-select" name="dificultad" required>
+      <!-- ===== Derecha: jugadores y acciones ===== -->
+      <div class="lobby-col">
+        <section class="caja-retro">
+          <h2>.::Participantes ({{ jugadores|length }}/2)::.</h2>
+          <div class="contenido">
 
-                    <option value="facil"
-                        {% if sala.dificultad == "facil" %}selected{% endif %}>
-                        Facil
-                    </option>
-
-                    <option value="media"
-                        {% if sala.dificultad == "media" %}selected{% endif %}>
-                        Media
-                    </option>
-
-                    <option value="dificil"
-                        {% if sala.dificultad == "dificil" %}selected{% endif %}>
-                        Dificil
-                    </option>
-
-                </select>
-
-            </div>
-
-            <button type="submit" class="room-button" id="save-config">
-                Guardar configuracion
-            </button>
-
-        </form>
-
-    </section>
-
-{% else %}
-
-    <section class="lobby-configuration">
-
-        <h2>Configuracion de la partida</h2>
-
-        <p>
-            Categoria: {{ categoria.nombre }}
-        </p>
-
-        <p>
-            Dificultad: {{ sala.dificultad }}
-        </p>
-
-        <p class="config-note">
-            Solamente el anfitrion puede modificar la configuracion.
-        </p>
-
-    </section>
-
-{% endif %}
-
-
-        <p>
-            <strong>Categoria:</strong>
-            {{ categoria.nombre }}
-        </p>
-
-        <p>
-            <strong>Dificultad:</strong>
-            {{ sala.dificultad }}
-        </p>
-
-        <p>
-            <strong>Jugadores:</strong>
-            {{ jugadores|length }}/2
-        </p>
-
-    </div>
-
-    <div class="lobby-players">
-
-        <h2>Participantes</h2>
-
-        {% for jugador in jugadores %}
-
-            <article class="lobby-player">
-
-                <div class="player-information">
-
-                    <h3>{{ jugador.username }}</h3>
-
-                    {% if jugador.id == sala.anfitrion_id %}
-                        <span class="host-label">Anfitrion</span>
-                    {% else %}
-                        <span class="participant-label">Participante</span>
-                    {% endif %}
-
-                    {% if jugador.listo %}
-                        <span class="ready-status ready">
-                            Listo
-                        </span>
-                    {% else %}
-                        <span class="ready-status not-ready">
-                            No esta listo
-                        </span>
-                    {% endif %}
-
+            {% for jugador in jugadores %}
+              <div class="jugador-fila">
+                <div>
+                  <span class="jugador-nombre">{{ jugador.username }}</span>
+                  {% if jugador.id == sala.anfitrion_id %}
+                    <span class="insignia admin">★ Anfitrion</span>
+                  {% else %}
+                    <span class="insignia participante">Participante</span>
+                  {% endif %}
+                  {% if jugador.listo %}
+                    <span class="insignia listo">✔ Listo</span>
+                  {% else %}
+                    <span class="insignia no-listo">No esta listo</span>
+                  {% endif %}
                 </div>
 
                 {% if es_anfitrion and jugador.id != usuario_id %}
-
-                    <button
-                        type="button"
-                        class="room-button transfer-button"
-                        data-transfer-url="{{ url_for(
-                            'rooms.transferir_anfitrion',
-                            sala_id=sala.id
-                        ) }}"
-                        data-player-id="{{ jugador.id }}">
-                        Transferir anfitrion
-                    </button>
-
+                  <button type="button" class="boton-chico transfer-button"
+                          data-transfer-url="{{ url_for('rooms.transferir_anfitrion', sala_id=sala.id) }}"
+                          data-player-id="{{ jugador.id }}">
+                    Transferir anfitrion
+                  </button>
                 {% endif %}
+              </div>
+            {% endfor %}
 
-            </article>
+            {% if jugadores|length < 2 %}
+              <div class="esperando-jugador">Esperando al segundo jugador...</div>
+            {% endif %}
 
-        {% endfor %}
+          </div>
+        </section>
 
-        {% if jugadores|length < 2 %}
+        <section class="caja-retro estado-partida">
+          <h2>.::¿LISTOS?::.</h2>
+          <div class="contenido">
 
-            <div class="waiting-player">
-                Esperando al segundo jugador...
-            </div>
+            {% if todos_listos %}
+              <strong>¡Ambos jugadores estan listos!</strong>
+              <p class="dato-retro">La sala esta preparada para comenzar la partida.</p>
+            {% elif jugadores|length == 2 %}
+              <p class="dato-retro">Esperando a que ambos jugadores esten listos...</p>
+            {% else %}
+              <p class="dato-retro">Se necesitan dos jugadores para comenzar.</p>
+            {% endif %}
 
-        {% endif %}
+            {% if sala.estado != "en_curso" and jugadores|length == 2 %}
+              <button type="button" class="boton2k" id="toggle-ready"
+                      data-ready-url="{{ url_for('rooms.actualizar_estado_listo', sala_id=sala.id) }}"
+                      data-current-ready="{{ 'true' if mi_estado_listo else 'false' }}">
+                {% if mi_estado_listo %}Cancelar preparacion{% else %}Marcarme como listo »{% endif %}
+              </button>
+            {% endif %}
 
+            <button type="button" class="boton-abandonar" id="leave-room"
+                    data-exit-url="{{ url_for('rooms.salir_sala', sala_id=sala.id) }}">
+              Abandonar sala
+            </button>
+
+            <p id="lobby-message" class="room-message" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
     </div>
+  </section>
 
-
-    {% if todos_listos %}
-
-    <div class="ready-summary">
-        <strong>¡Ambos jugadores estan listos!</strong>
-        <p>La sala esta preparada para comenzar la partida.</p>
-    </div>
-
-{% elif jugadores|length == 2 %}
-
-    <div class="waiting-ready">
-        Esperando a que ambos jugadores esten listos...
-    </div>
-
-{% else %}
-
-    <div class="waiting-ready">
-        Se necesitan dos jugadores para comenzar.
-    </div>
-
-{% endif %}
-
-    <div class="lobby-actions">
-
-        {% if sala.estado != "en_curso" and jugadores|length == 2 %}
-
-    <button
-        type="button"
-        class="room-button"
-        id="toggle-ready"
-        data-ready-url="{{ url_for(
-            'rooms.actualizar_estado_listo',
-            sala_id=sala.id
-        ) }}"
-        data-current-ready="{{ 'true' if mi_estado_listo else 'false' }}">
-
-        {% if mi_estado_listo %}
-            Cancelar preparacion
-        {% else %}
-            Marcarme como listo
-        {% endif %}
-
-    </button>
-
-{% endif %}
-        <button
-            type="button"
-            class="leave-button"
-            id="leave-room"
-            data-exit-url="{{ url_for(
-                'rooms.salir_sala',
-                sala_id=sala.id
-            ) }}">
-            Abandonar sala
-        </button>
-
-        <a
-            class="back-link"
-            href="{{ url_for('rooms.listar_salas') }}">
-            Volver al listado
-        </a>
-
-    </div>
-
-    <p
-        id="lobby-message"
-        class="room-message"
-        role="status"
-        aria-live="polite">
-    </p>
-
-</section>
-
+  <div class="pie2k">
+    <p>Optimizado para Internet Explorer 6 a 1024x768 · © 2006 Memoramas Perrones ❄ Feliz Navidad xD</p>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}

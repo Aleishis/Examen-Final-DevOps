@@ -4,6 +4,7 @@ from flask_socketio import emit, join_room
 from extensions import db
 from game import (
     obtener_partida,
+    rendirse,
     resolver_par_fallido,
     seleccionar_carta,
     serializar_estado_juego,
@@ -102,3 +103,23 @@ def registrar_eventos_juego(socketio):
             socketio.sleep(1.2)
             if resolver_par_fallido(sala_id):
                 emitir_estado_juego(sala_id)
+
+    @socketio.on("rendirse")
+    def manejar_rendirse(datos):
+        usuario_id = obtener_usuario_socket()
+        if usuario_id is None or not isinstance(datos, dict):
+            emit("error_juego", {"mensaje": "Debes iniciar sesion."})
+            return
+
+        try:
+            sala_id = int(datos.get("sala_id"))
+        except (TypeError, ValueError):
+            emit("error_juego", {"mensaje": "Sala no valida."})
+            return
+
+        ok, resultado = rendirse(sala_id, usuario_id)
+        if not ok:
+            emit("error_juego", {"mensaje": resultado})
+            return
+
+        emitir_estado_juego(sala_id)

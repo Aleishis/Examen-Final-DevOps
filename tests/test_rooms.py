@@ -935,3 +935,46 @@ def test_socketio_no_envia_eventos_a_otra_sala(client, app):
 
     socket1.disconnect()
     socket2.disconnect()
+
+
+# PRUEBA PARA RENDIR Y LIBERAR LA SALA
+
+
+def test_rendirse_otorga_victoria_al_rival_y_libera_sala(client):
+    from game import iniciar_partida_en_memoria, rendirse
+    from models import Partida
+
+    sala_id, usuarios = preparar_escenario()
+    jugador1, jugador2, ajeno = usuarios
+
+    sala = db.session.get(Sala, sala_id)
+    sala.categoria_id = crear_categoria_con_parejas("Categoria rendicion", 25)
+    sala.dificultad = "facil"
+    db.session.add(SalaJugador(sala_id=sala_id, usuario_id=jugador1))
+    db.session.add(SalaJugador(sala_id=sala_id, usuario_id=jugador2))
+    db.session.commit()
+
+    assert iniciar_partida_en_memoria(sala_id) is not None
+
+    # Alguien ajeno a la partida no puede rendirse por otros.
+    ok, _ = rendirse(sala_id, ajeno)
+    assert ok is False
+
+    # El jugador 1 se rinde: gana el jugador 2.
+    ok, resultado = rendirse(sala_id, jugador1)
+    assert ok is True
+    assert resultado["accion"] == "rendicion"
+
+    partida = Partida.query.filter_by(sala_id=sala_id).one()
+    assert partida.ganador_id == jugador2
+
+    # La sala queda libre y sin jugadores.
+    sala = db.session.get(Sala, sala_id)
+    assert sala.estado == "disponible"
+    assert SalaJugador.query.filter_by(sala_id=sala_id).count() == 0
+
+    # No se puede rendir dos veces la misma partida.
+    ok, _ = rendirse(sala_id, jugador2)
+    assert ok is False
+
+    partidas_activas.pop(sala_id, None)

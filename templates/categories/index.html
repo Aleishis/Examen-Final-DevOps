@@ -3,14 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Categorías | Memorama</title>
+    <title>Categorías | MEMORAMAS PERRONES </title>
 
     <style>
         @import url("{{ url_for('static', filename='css/categories.css') }}");
     </style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/categories-retro.css') }}">
+
 </head>
 
-<body>
+<body class="cr-retro">
+<div class="cr-nieve" aria-hidden="true"></div>
+
+<header class="cr-titulo">
+    <div class="cr-focos" aria-hidden="true"></div>
+    <h1 class="cr-glitter">ADMINISTRACIÓN</h1>
+    <p class="cr-lema">~*~ categorías y cartas del memorama ~*~</p>
+</header>
+
+<nav class="cr-nav">
+    <a class="cr-boton-volver" href="{{ url_for('index') }}">« Volver al inicio</a>
+</nav>
+
 <div class="contenedor">
 
     {% with mensajes = get_flashed_messages(with_categories=true) %}
