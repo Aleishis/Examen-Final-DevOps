@@ -1,4 +1,4 @@
-/* ===== Fondo: noche de invierno ===== */
+/* FONDO BONITO */
 body.auth-page {
   margin: 0;
   min-height: 100vh;
@@ -9,7 +9,7 @@ body.auth-page {
   overflow-x: hidden;
 }
 
-/* ===== Contenedor que centra todo ===== */
+/* CONTENEDOR CENTRATODO */
 .escena {
   min-height: calc(100vh - 32px);
   display: flex;
@@ -18,7 +18,7 @@ body.auth-page {
   justify-content: center;
 }
 
-/* ===== Copos de nieve (GIF repetido que va cayendo) ===== */
+/* GIF COPOS DE NIEVE */
 .nieve {
   position: fixed;
   inset: 0;
@@ -27,7 +27,7 @@ body.auth-page {
   background-image: url("../images/navidad/copos.gif");
   background-repeat: repeat;
   background-size: 250px 471px;
-  filter: brightness(1.6); /* aclara los copos azules para que se noten sobre el fondo oscuro */
+  filter: brightness(1.6); /* OPACIDAD */
   animation: nevar 2000s linear infinite;
 }
 @keyframes nevar {
@@ -35,7 +35,7 @@ body.auth-page {
   to   { background-position: 40px 471px; } /* 471 = alto del GIF, así el ciclo no "brinca" */
 }
 
-/* ===== Tarjeta principal ===== */
+/* TARJETA */
 .tarjeta2k {
   position: relative;
   z-index: 1;
@@ -47,7 +47,7 @@ body.auth-page {
   gap: 30px;
   padding: 70px 40px 40px;
 
-  /* Esquinas cuadradas y borde en relieve, igual que el login */
+  /* ESQUINA CUADRADA Y BORDE RELIEVE COMO LOGIN */
   border-radius: 0;
   border: 4px outset #7fa6d6;
 
@@ -59,11 +59,11 @@ body.auth-page {
   background-size: 4px 4px;
   background-position: 0 0, 2px 2px;
 
-  /* Sombra sólida en bloque en vez de resplandor */
+  /* SOMBRA DE LOGIN E INICIO */
   box-shadow: 8px 8px 0 #021030;
 }
 
-/* ===== Focos navideños (GIF colgando arriba de la tarjeta) ===== */
+/* GIF FOCOS NAVIDEÑOS */
 .focos {
   position: absolute;
   top: -100px;
@@ -77,7 +77,7 @@ body.auth-page {
   background-position: center 50%;
 }
 
-/* ===== Logo con brillitos hielo ===== */
+/* LOGO CON "BRILLITOS" */
 .col-logo { text-align: center; }
 .glitter {
   display: block;
@@ -88,8 +88,8 @@ body.auth-page {
   font-weight: bold;
   line-height: 1.2;
   letter-spacing: 3px;
-  color: #dfe8f3;                /* mismo fondo de la caja de login */
-  text-shadow:                   /* relieve sólido, como los bordes "outset" */
+  color: #dfe8f3;                /* FONDO COMO LOGIN */
+  text-shadow:                   /* RELIEVE SOLIDO */
     1px 1px 0 #b9d4f0,
     2px 2px 0 #7fa6d6,
     3px 3px 0 #0b3d91,
@@ -103,7 +103,7 @@ body.auth-page {
   color: #b9d4f0;
   letter-spacing: 1px;
 }
-/* ===== Caja de login retro (bordes en relieve, sin barra de ventana) ===== */
+/* CAJA LOGIN RETRO */
 .login-retro {
   max-width: 320px;
   margin: 0 auto;
@@ -132,7 +132,7 @@ body.auth-page {
   border: 2px inset #b9d4f0;
 }
 
-/* Botón brilloso azul */
+/* BOTON BRILLOSO AZUL */
 .boton2k {
   display: block;
   margin: 14px auto 6px;
@@ -156,7 +156,7 @@ body.auth-page {
 .alerta2k.error { background: #ffe0e0; color: #cc0000; border-color: #cc0000; }
 .alerta2k.info  { background: #e0f0ff; color: #003399; border-color: #003399; }
 
-/* ===== Pie ===== */
+/* PIE */
 .pie2k {
   position: relative;
   z-index: 1;
@@ -173,9 +173,9 @@ body.auth-page {
   .focos { top: -60px; height: 120px; }
 }
 
-/* ================================================= */
-/* ===== Portada (página principal, visitante) ===== */
-/* ================================================= */
+
+/* **** PORTADA PAGINA PRINCIPAL DE VISITANTE **** */
+
 .portada {
   position: relative;
   z-index: 1;
@@ -212,7 +212,7 @@ body.auth-page {
   z-index: -1;
 }
 
-/* ===== Marquesina (texto que corre) ===== */
+/* MARQUESINA */
 .marquesina {
   width: 100%;
   max-width: 700px;
@@ -234,7 +234,7 @@ body.auth-page {
   to   { transform: translateX(-100%); }
 }
 
-/* ===== Tres columnas: izquierda | meme | derecha ===== */
+/* COLUMNAS DE INICIO */
 .portada-cuerpo {
   width: 100%;
   display: grid;
@@ -254,7 +254,7 @@ body.auth-page {
   box-shadow: 8px 8px 0 #021030;
 }
 
-/* ===== Cajitas retro (mismo estilo que el login) ===== */
+/* CAJITAS RETRO */
 .caja-retro {
   background: #dfe8f3;
   color: #0b1f44;
@@ -275,7 +275,7 @@ body.auth-page {
 .caja-retro ol { margin: 0; padding-left: 18px; }
 .caja-retro li { margin-bottom: 6px; }
 
-/* Categorías */
+/* CATEGORIAS */
 .categorias {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -293,7 +293,7 @@ body.auth-page {
 .categorias figcaption { font-size: 10px; margin-top: 2px; }
 .y-mas { margin: 8px 0 0; text-align: center; font-weight: bold; color: #0b3d91; }
 
-/* Caja "¡A jugar!" */
+/* CAJA A JUGARRR */
 .caja-jugar .contenido { text-align: center; }
 .caja-jugar .boton2k {
   margin: 6px auto 10px;
@@ -305,12 +305,12 @@ body.auth-page {
 .caja-jugar .registro { color: #0000cc; }
 .caja-jugar .nota { margin: 10px 0 0; color: #555; font-style: italic; }
 
-/* Novedades */
+/* NOVEDADES */
 .novedad { padding: 5px 0; border-bottom: 1px dotted #7fa6d6; }
 .novedad:last-child { border-bottom: none; }
 .novedad .fecha { color: #c7401d; font-weight: bold; }
 
-/* ===== Pie: contador falso ===== */
+/* PIE DE PAG CONTADOR FALSO */
 .pie2k p { margin: 4px 0; }
 .contador {
   display: inline-block;
@@ -331,9 +331,9 @@ body.auth-page {
   .portada-titulo .focos { left: -40px; right: -40px; top: -70px; height: 140px; }
 }
 
-/* ================================================= */
-/* ===== Página principal con sesión iniciada ====== */
-/* ================================================= */
+
+/* ****PAGINA PRINCIPAL CON SESIÓN INICIADA**** */
+
 .col-centro {
   grid-column: 2;
   display: flex;
@@ -341,7 +341,7 @@ body.auth-page {
   gap: 16px;
 }
 
-/* Cajas del menú */
+/* CAJAS DEL MENU */
 .menu-opcion .contenido { text-align: center; }
 .menu-opcion p { margin: 0 0 8px; }
 .menu-opcion .boton2k {
@@ -350,7 +350,7 @@ body.auth-page {
   text-align: center;
 }
 
-/* Mi perfil */
+/* MI PERFIL */
 .usuario-info .contenido { text-align: center; }
 .avatar {
   width: 64px;
@@ -375,7 +375,7 @@ body.auth-page {
 .insignia.jugador { background: #e0f0ff; color: #003399; border-color: #b9d4f0; }
 .insignia.admin   { background: #ffe066; color: #5c3d00; border-color: #ffd000; }
 
-/* Botón gris estilo Windows 98 para salir */
+/* BOTON GRIS TIPO CHICAGO (WIN95/98) */
 .boton-salir {
   margin-top: 12px;
   padding: 4px 14px;
@@ -388,4 +388,52 @@ body.auth-page {
 
 @media (max-width: 900px) {
   .col-centro { grid-column: 1; }
+}
+
+
+/* ===== MENU RETRO PARA PAGS INTERNAS*/
+
+.nav-retro {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;   /* botón a la izquierda; usa center para centrarlo */
+}
+.nav-retro .boton2k {
+  margin: 0;
+  text-decoration: none;
+}
+
+
+/* **** SALAS **** */
+
+.salas-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+.sala-retro .contenido p { margin: 4px 0; }
+
+/* ETIQUETA DE ESTADO */
+.insignia-sala {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 1px 8px;
+  font: bold 10px Verdana, sans-serif;
+  border: 2px outset #b9d4f0;
+}
+
+.sala-retro .room-actions { margin-top: 10px; text-align: center; }
+.sala-retro .boton2k { text-decoration: none; text-align: center; }
+.boton2k:disabled {
+  filter: grayscale(1);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.sala-retro .room-message {
+  margin-top: 8px;
+  text-align: center;
+  font-weight: bold;
 }

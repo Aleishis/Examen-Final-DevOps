@@ -1,135 +1,86 @@
-
 {% extends "base.html" %}
 
-{% block title %}Salas | Memorama PvP{% endblock %}
+{% block title %}Salas | MEMORAMAS PERRONES{% endblock %}
+
+{% block header %}{% endblock %}
 
 {% block head %}
-<link rel="stylesheet"
-      href="{{ url_for('static', filename='css/rooms.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/rooms.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+<script>document.addEventListener("DOMContentLoaded", () => document.body.classList.add("auth-page"));</script>
 {% endblock %}
 
 {% block content %}
+<div class="nieve" aria-hidden="true"></div>
 
-<section class="rooms-page">
+<div class="escena">
+  <div class="portada">
 
-    <div class="rooms-header">
-        <h1>Salas de juego</h1>
-        <p>Consulta las salas disponibles y unete a una partida.</p>
-    </div>
+    <header class="portada-titulo">
+      <div class="focos" aria-hidden="true"></div>
+      <h1 class="glitter">SALAS DE JUEGO</h1>
+      <p class="lema2k">~*~ escoge tu sala y que gane el + perrón ~*~</p>
+    </header>
+
+    {% include "_nav_retro.html" %}
 
     {% if salas %}
+      <div class="salas-grid">
+        {% for sala in salas %}
+          <article class="caja-retro sala-retro">
+            <h2>.::{{ sala.nombre }}::.</h2>
+            <div class="contenido">
 
-        <div class="rooms-grid">
+              <span class="insignia-sala estado-{{ sala.estado }}">{{ sala.estado_texto }}</span>
 
-            {% for sala in salas %}
+              <p><strong>Categoria:</strong> {{ sala.categoria }}</p>
+              <p><strong>Dificultad:</strong> {{ sala.dificultad }}</p>
+              <p><strong>Jugadores:</strong> {{ sala.jugadores }}/2</p>
+              <p><strong>Anfitrion:</strong> {{ sala.anfitrion or "Sin asignar" }}</p>
 
-                <article class="room-card">
+              <div class="room-actions">
+                {% if sala.pertenece %}
+                  <a class="boton2k"
+                     href="{{ url_for('rooms.ver_sala', sala_id=sala.id) }}">
+                    Volver a la sala »
+                  </a>
 
-                    <div class="room-card-header">
+                {% elif sala.estado != "en_curso" and sala.jugadores < 2 %}
+                  <button type="button" class="boton2k"
+                          data-enter-url="{{ url_for('rooms.entrar_sala', sala_id=sala.id) }}"
+                          data-room-id="{{ sala.id }}"
+                          data-lobby-url="{{ url_for('rooms.ver_sala', sala_id=sala.id) }}">
+                    Entrar a la sala »
+                  </button>
 
-                        <h2>{{ sala.nombre }}</h2>
+                {% else %}
+                  <button type="button" class="boton2k" disabled>
+                    {% if sala.estado == "en_curso" %}Partida en curso{% else %}Sala llena{% endif %}
+                  </button>
+                {% endif %}
+              </div>
 
-                        <span class="room-status estado-{{ sala.estado }}">
-                            {{ sala.estado_texto }}
-                        </span>
-
-                    </div>
-
-                    <div class="room-information">
-
-                        <p>
-                            <strong>Categoria:</strong>
-                            {{ sala.categoria }}
-                        </p>
-
-                        <p>
-                            <strong>Dificultad:</strong>
-                            {{ sala.dificultad }}
-                        </p>
-
-                        <p>
-                            <strong>Jugadores:</strong>
-                            {{ sala.jugadores }}/2
-                        </p>
-
-                        <p>
-                            <strong>Anfitrion:</strong>
-                            {{ sala.anfitrion or "Sin asignar" }}
-                        </p>
-
-                    </div>
-
-                    <div class="room-actions">
-
-                        {% if sala.pertenece %}
-
-                            <a
-                                class="room-button"
-                                href="{{ url_for(
-                                    'rooms.ver_sala',
-                                    sala_id=sala.id
-                                ) }}">
-                                Volver a la sala
-                            </a>
-
-                        {% elif sala.estado != "en_curso"
-                              and sala.jugadores < 2 %}
-
-                            <button
-                                type="button"
-                                class="room-button"
-                                data-enter-url="{{ url_for(
-                                    'rooms.entrar_sala',
-                                    sala_id=sala.id
-                                ) }}"
-                                data-room-id="{{ sala.id }}"
-                                data-lobby-url="{{ url_for(
-                                    'rooms.ver_sala',
-                                    sala_id=sala.id
-                                ) }}">
-                                Entrar a la sala
-                            </button>
-
-                        {% else %}
-
-                            <button
-                                type="button"
-                                class="room-button"
-                                disabled>
-                                {% if sala.estado == "en_curso" %}
-                                    Partida en curso
-                                {% else %}
-                                    Sala llena
-                                {% endif %}
-                            </button>
-
-                        {% endif %}
-
-                    </div>
-
-                    <p
-                        class="room-message"
-                        id="mensaje-sala-{{ sala.id }}"
-                        role="status"
-                        aria-live="polite">
-                    </p>
-
-                </article>
-
-            {% endfor %}
-
-        </div>
+              <p class="room-message"
+                 id="mensaje-sala-{{ sala.id }}"
+                 role="status"
+                 aria-live="polite"></p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
 
     {% else %}
-
-        <p class="empty-rooms">
-            No hay salas registradas actualmente.
-        </p>
-
+      <section class="caja-retro">
+        <h2>.::SIN SALAS::.</h2>
+        <div class="contenido">No hay salas registradas actualmente. Vuelve más tarde ;)</div>
+      </section>
     {% endif %}
+  </div>
 
-</section>
-
+  <div class="pie2k">
+    <p>Optimizado para Internet Explorer 6 a 1024x768 · © 2006 Memoramas Perrones ❄ Feliz Navidad xD</p>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
