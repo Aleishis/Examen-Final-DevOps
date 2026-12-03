@@ -1,140 +1,102 @@
 {% extends "base.html" %}
 
-{% block title %}Tablero de puntuaciones — Memorama PvP{% endblock %}
+{% block title %}Tablero de puntuaciones | MEMORAMAS PERRONES{% endblock %}
+
+{% block header %}{% endblock %}
 
 {% block head %}
-<style>
-  .board-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 12px;
-    margin-bottom: 16px;
-  }
-  .board-header h1 {
-    margin: 0;
-  }
-  .board-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .summary-card {
-    background: #fff;
-    border-radius: var(--radio);
-    padding: 16px 20px;
-    margin-bottom: 18px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-  }
-  .summary-card h2 {
-    margin: 0 0 10px;
-    font-size: 1.05rem;
-  }
-  .summary-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-    font-size: 0.95rem;
-  }
-  .table-card {
-    background: #fff;
-    border-radius: var(--radio);
-    padding: 16px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-    overflow-x: auto;
-  }
-  .stats-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-  }
-  .stats-table th,
-  .stats-table td {
-    padding: 10px 12px;
-    border-bottom: 1px solid #e5e7eb;
-  }
-  .stats-table th {
-    font-size: 0.9rem;
-    color: #4b5563;
-  }
-  .stats-table tr.row-current {
-    background: #eef1ff;
-    font-weight: 600;
-  }
-  .empty-state {
-    margin: 12px 0;
-    color: #4b5563;
-  }
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+<script>document.addEventListener("DOMContentLoaded", () => document.body.classList.add("auth-page"));</script>
 {% endblock %}
 
 {% block content %}
-  <div class="board-header">
-    <h1>Tablero de puntuaciones</h1>
-    <div class="board-actions">
-      {% if solo_activos %}
-        <a class="btn btn-secondary" href="{{ url_for('historial.ver_ranking') }}">
-          Mostrar todos
-        </a>
-      {% else %}
-        <a class="btn btn-secondary" href="{{ url_for('historial.ver_ranking', solo_activos=1) }}">
-          Solo con partidas
-        </a>
-      {% endif %}
-      <a class="btn btn-primary" href="{{ url_for('historial.ver_historial') }}">
-        Ver historial de partidas
-      </a>
-    </div>
-  </div>
+<div class="nieve" aria-hidden="true"></div>
 
-  {% if resumen_usuario %}
-    <section class="summary-card">
-      <h2>Tu resumen ({{ resumen_usuario.username }})</h2>
-      <div class="summary-stats">
-        <span><strong>Posición:</strong> #{{ resumen_usuario.posicion }}</span>
-        <span><strong>Partidas:</strong> {{ resumen_usuario.partidas_jugadas }}</span>
-        <span><strong>Victorias:</strong> {{ resumen_usuario.victorias }}</span>
-        <span><strong>Empates:</strong> {{ resumen_usuario.empates }}</span>
-        <span><strong>Derrotas:</strong> {{ resumen_usuario.derrotas }}</span>
-        <span><strong>Puntos totales:</strong> {{ resumen_usuario.puntos_totales }}</span>
+<div class="escena">
+  <div class="portada">
+
+    <header class="portada-titulo titulo-ancho">
+      <div class="focos" aria-hidden="true"></div>
+      <h1 class="glitter">PUNTUACIONES</h1>
+      <p class="lema2k">~*~ ¿quién es el + perrón? ~*~</p>
+    </header>
+
+    {% include "_nav_retro.html" %}
+
+    {% if resumen_usuario %}
+      <section class="caja-retro ancho-completo">
+        <h2>.::Tu resumen ({{ resumen_usuario.username }})::.</h2>
+        <div class="contenido">
+          <div class="resumen-stats">
+            <div class="stat-retro"><span class="valor">#{{ resumen_usuario.posicion }}</span><span class="etiqueta">Posición</span></div>
+            <div class="stat-retro"><span class="valor">{{ resumen_usuario.partidas_jugadas }}</span><span class="etiqueta">Partidas</span></div>
+            <div class="stat-retro"><span class="valor">{{ resumen_usuario.victorias }}</span><span class="etiqueta">Victorias</span></div>
+            <div class="stat-retro"><span class="valor">{{ resumen_usuario.empates }}</span><span class="etiqueta">Empates</span></div>
+            <div class="stat-retro"><span class="valor">{{ resumen_usuario.derrotas }}</span><span class="etiqueta">Derrotas</span></div>
+            <div class="stat-retro"><span class="valor">{{ resumen_usuario.puntos_totales }}</span><span class="etiqueta">Puntos</span></div>
+          </div>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="caja-retro ancho-completo">
+      <h2>.::Tablero de puntuaciones::.</h2>
+      <div class="contenido">
+
+        <div class="opciones-tabla">
+          {% if solo_activos %}
+            <a class="boton-chico" href="{{ url_for('historial.ver_ranking') }}">Mostrar todos</a>
+          {% else %}
+            <a class="boton-chico" href="{{ url_for('historial.ver_ranking', solo_activos=1) }}">Solo con partidas</a>
+          {% endif %}
+        </div>
+
+        {% if ranking %}
+          <div class="tabla-scroll">
+            <table class="tabla-retro">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Jugador</th>
+                  <th>Partidas</th>
+                  <th>Victorias</th>
+                  <th>Empates</th>
+                  <th>Derrotas</th>
+                  <th>Puntos</th>
+                  <th>% Victorias</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for jugador in ranking %}
+                  <tr class="{% if session.get('usuario_id') == jugador.usuario_id %}fila-yo{% endif %}">
+                    <td>
+                      {% if jugador.partidas_jugadas > 0 %}
+                        {% if jugador.posicion == 1 %}🥇{% elif jugador.posicion == 2 %}🥈{% elif jugador.posicion == 3 %}🥉{% endif %}
+                      {% endif %}
+                      {{ jugador.posicion }}
+                    </td>
+                    <td>{{ jugador.username }}</td>
+                    <td class="num">{{ jugador.partidas_jugadas }}</td>
+                    <td class="num">{{ jugador.victorias }}</td>
+                    <td class="num">{{ jugador.empates }}</td>
+                    <td class="num">{{ jugador.derrotas }}</td>
+                    <td class="num">{{ jugador.puntos_totales }}</td>
+                    <td class="num">{{ jugador.porcentaje_victorias }}%</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="vacio-retro">Todavía no hay jugadores registrados en el tablero.</p>
+        {% endif %}
+
       </div>
     </section>
-  {% endif %}
+  </div>
 
-  <section class="table-card">
-    {% if ranking %}
-      <table class="stats-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Jugador</th>
-            <th>Partidas</th>
-            <th>Victorias</th>
-            <th>Empates</th>
-            <th>Derrotas</th>
-            <th>Puntos</th>
-            <th>% Victorias</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for jugador in ranking %}
-            <tr class="{% if session.get('usuario_id') == jugador.usuario_id %}row-current{% endif %}">
-              <td>{{ jugador.posicion }}</td>
-              <td>{{ jugador.username }}</td>
-              <td>{{ jugador.partidas_jugadas }}</td>
-              <td>{{ jugador.victorias }}</td>
-              <td>{{ jugador.empates }}</td>
-              <td>{{ jugador.derrotas }}</td>
-              <td>{{ jugador.puntos_totales }}</td>
-              <td>{{ jugador.porcentaje_victorias }}%</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <p class="empty-state">Todavía no hay jugadores registrados en el tablero.</p>
-    {% endif %}
-  </section>
+  <div class="pie2k">
+    <p>Optimizado para Internet Explorer 6 a 1024x768 · © 2006 Memoramas Perrones ❄ Feliz Navidad xD</p>
+  </div>
+</div>
 {% endblock %}

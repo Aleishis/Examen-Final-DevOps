@@ -652,3 +652,87 @@ body.auth-page {
   .marcador-retro { grid-template-columns: 1fr; }
   #tablero { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
 }
+
+
+/* **** PUNTUACIONES **** */
+
+.ancho-completo { width: 100%; box-sizing: border-box; }
+
+/* Resumen del usuario */
+.resumen-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+.stat-retro {
+  padding: 6px;
+  text-align: center;
+  background: #fff;
+  border: 2px inset #b9d4f0;
+}
+.stat-retro .valor {
+  display: block;
+  font: bold 20px "Courier New", monospace;
+  color: #c7401d;
+}
+.stat-retro .etiqueta {
+  font-size: 10px;
+  color: #0b3d91;
+  text-transform: uppercase;
+}
+
+/* Botones de filtro */
+.opciones-tabla { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+a.boton-chico { display: inline-block; text-decoration: none; }
+
+/* Tabla estilo Windows 98 */
+.tabla-scroll { overflow-x: auto; }
+.tabla-retro {
+  width: 100%;
+  border-collapse: collapse;
+  font: 11px Tahoma, Verdana, sans-serif;
+  background: #fff;
+  border: 2px inset #b9d4f0;
+}
+.tabla-retro th {
+  padding: 5px 8px;
+  text-align: left;
+  font-weight: bold;
+  color: #000;
+  background: #c0c0c0;
+  border: 2px outset #ffffff;
+}
+.tabla-retro td { padding: 5px 8px; border-bottom: 1px dotted #b9d4f0; }
+.tabla-retro tbody tr:nth-child(even) { background: #eef4fb; }
+.tabla-retro tbody tr.fila-yo { background: #fff7c2; font-weight: bold; }
+.tabla-retro .num { text-align: right; font-family: "Courier New", monospace; }
+
+.vacio-retro { margin: 6px 0; font-style: italic; color: #555; }
+
+
+/* **** CLASE FIX PARA TITULOS LARGOS **** */
+
+.portada-titulo.titulo-ancho {
+  width: auto;
+  min-width: 460px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 24px 48px;
+}
+
+
+/* **** HISTORIAL **** */
+
+/* Botón de filtro activo (como "presionado") */
+.boton-chico.activo {
+  border-style: inset;
+  background: #a8a8a8;
+  font-weight: bold;
+}
+.tabla-retro .marcador { text-align: center; font: bold 13px "Courier New", monospace; }
+.tabla-retro .fecha { white-space: nowrap; font-family: "Courier New", monospace; }
+
+@media (max-width: 600px) {
+  .portada-titulo.titulo-ancho { min-width: 0; padding: 20px 16px; }
+  .portada-titulo.titulo-ancho .glitter { font-size: 28px; }
+}

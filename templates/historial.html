@@ -1,132 +1,92 @@
 {% extends "base.html" %}
 
-{% block title %}Historial de partidas — Memorama PvP{% endblock %}
+{% block title %}Historial de partidas | MEMORAMAS PERRONES{% endblock %}
+
+{% block header %}{% endblock %}
 
 {% block head %}
-<style>
-  .board-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 12px;
-    margin-bottom: 16px;
-  }
-  .board-header h1 {
-    margin: 0;
-  }
-  .board-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .table-card {
-    background: #fff;
-    border-radius: var(--radio);
-    padding: 16px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-    overflow-x: auto;
-  }
-  .stats-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-  }
-  .stats-table th,
-  .stats-table td {
-    padding: 10px 12px;
-    border-bottom: 1px solid #e5e7eb;
-  }
-  .stats-table th {
-    font-size: 0.9rem;
-    color: #4b5563;
-  }
-  .empty-state {
-    margin: 12px 0;
-    color: #4b5563;
-  }
-  .result-win {
-    background: #dcfce7;
-    color: #166534;
-  }
-  .result-loss {
-    background: #fee2e2;
-    color: #991b1b;
-  }
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+<script>document.addEventListener("DOMContentLoaded", () => document.body.classList.add("auth-page"));</script>
 {% endblock %}
 
 {% block content %}
-  <div class="board-header">
-    <h1>Historial de partidas</h1>
-    <div class="board-actions">
-      {% if session.get("usuario_id") %}
-        <a
-          class="btn {% if filtro == 'mias' %}btn-primary{% else %}btn-secondary{% endif %}"
-          href="{{ url_for('historial.ver_historial', filtro='mias') }}"
-        >
-          Mis partidas
-        </a>
-      {% endif %}
-      <a
-        class="btn {% if filtro == 'todas' %}btn-primary{% else %}btn-secondary{% endif %}"
-        href="{{ url_for('historial.ver_historial', filtro='todas') }}"
-      >
-        Todas las partidas
-      </a>
-      <a class="btn btn-secondary" href="{{ url_for('historial.ver_ranking') }}">
-        Ver tablero de puntuaciones
-      </a>
-    </div>
+<div class="nieve" aria-hidden="true"></div>
+
+<div class="escena">
+  <div class="portada">
+
+    <header class="portada-titulo titulo-ancho">
+      <div class="focos" aria-hidden="true"></div>
+      <h1 class="glitter">HISTORIAL</h1>
+      <p class="lema2k">~*~ las batallas del pasado ~*~</p>
+    </header>
+
+    {% include "_nav_retro.html" %}
+
+    <section class="caja-retro ancho-completo">
+      <h2>.::Historial de partidas::.</h2>
+      <div class="contenido">
+
+        <div class="opciones-tabla">
+          {% if session.get("usuario_id") %}
+            <a class="boton-chico {% if filtro == 'mias' %}activo{% endif %}"
+               href="{{ url_for('historial.ver_historial', filtro='mias') }}">Mis partidas</a>
+          {% endif %}
+          <a class="boton-chico {% if filtro == 'todas' %}activo{% endif %}"
+             href="{{ url_for('historial.ver_historial', filtro='todas') }}">Todas las partidas</a>
+        </div>
+
+        {% if partidas %}
+          <div class="tabla-scroll">
+            <table class="tabla-retro">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Sala</th>
+                  <th>Categoría</th>
+                  <th>Dificultad</th>
+                  <th>Jugador 1</th>
+                  <th>Marcador</th>
+                  <th>Jugador 2</th>
+                  <th>Ganador / Resultado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for partida in partidas %}
+                  <tr>
+                    <td class="fecha">{{ partida.fecha_fin.strftime("%Y-%m-%d %H:%M") }}</td>
+                    <td>{{ partida.sala_nombre }}</td>
+                    <td>{{ partida.categoria_nombre }}</td>
+                    <td>{{ partida.dificultad }}</td>
+                    <td>{{ partida.jugador1_username }}</td>
+                    <td class="marcador">{{ partida.puntuacion_jugador1 }} - {{ partida.puntuacion_jugador2 }}</td>
+                    <td>{{ partida.jugador2_username }}</td>
+                    <td>
+                      {% if partida.resultado_usuario == "Victoria" %}
+                        <span class="insignia listo">Victoria ({{ partida.ganador_username }})</span>
+                      {% elif partida.resultado_usuario == "Derrota" %}
+                        <span class="insignia no-listo">Derrota ({{ partida.ganador_username }})</span>
+                      {% elif partida.empate %}
+                        <span class="insignia participante">Empate</span>
+                      {% else %}
+                        <span class="insignia admin">★ {{ partida.ganador_username }}</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="vacio-retro">No hay partidas registradas para mostrar.</p>
+        {% endif %}
+
+      </div>
+    </section>
   </div>
 
-  <section class="table-card">
-    {% if partidas %}
-      <table class="stats-table">
-        <thead>
-          <tr>
-            <th>Fecha</th>
-            <th>Sala</th>
-            <th>Categoría</th>
-            <th>Dificultad</th>
-            <th>Jugador 1</th>
-            <th>Marcador</th>
-            <th>Jugador 2</th>
-            <th>Ganador / Resultado</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for partida in partidas %}
-            <tr>
-              <td>{{ partida.fecha_fin.strftime("%Y-%m-%d %H:%M") }}</td>
-              <td>{{ partida.sala_nombre }}</td>
-              <td>{{ partida.categoria_nombre }}</td>
-              <td>{{ partida.dificultad }}</td>
-              <td>{{ partida.jugador1_username }}</td>
-              <td>
-                <strong>
-                  {{ partida.puntuacion_jugador1 }} - {{ partida.puntuacion_jugador2 }}
-                </strong>
-              </td>
-              <td>{{ partida.jugador2_username }}</td>
-              <td>
-                {% if partida.resultado_usuario == "Victoria" %}
-                  <span class="badge result-win">Victoria ({{ partida.ganador_username }})</span>
-                {% elif partida.resultado_usuario == "Derrota" %}
-                  <span class="badge result-loss">Derrota ({{ partida.ganador_username }})</span>
-                {% elif partida.empate %}
-                  <span class="badge">Empate</span>
-                {% else %}
-                  <span class="badge result-win">{{ partida.ganador_username }}</span>
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <p class="empty-state">No hay partidas registradas para mostrar.</p>
-    {% endif %}
-  </section>
+  <div class="pie2k">
+    <p>Optimizado para Internet Explorer 6 a 1024x768 · © 2006 Memoramas Perrones ❄ Feliz Navidad xD</p>
+  </div>
+</div>
 {% endblock %}
