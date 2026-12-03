@@ -520,6 +520,7 @@ def create():
         url_for("categories.edit", categoria_id=category.id)
     )
 
+
 @categories_bp.route("/<int:categoria_id>/editar", methods=["GET", "POST"])
 @admin_required
 def edit(categoria_id):
@@ -590,9 +591,6 @@ def edit(categoria_id):
                     category, "Ya existe una categoría con ese nombre."
                 ), 400
 
-
-
-
         # Set or remove category cover
         elif action == "set_cover":
             try:
@@ -629,7 +627,6 @@ def edit(categoria_id):
                     category, "No se pudo cambiar la portada."
                 ), 500
 
-        
         # Add multiple cards
         elif action == "add_pair":
             files = request.files.getlist("imagenes_tarjetas")
@@ -706,8 +703,6 @@ def edit(categoria_id):
                 return render_edit_page(
                     category, "No se pudieron agregar las tarjetas."
                 ), 500
-
-
 
         # Rename one card
         elif action == "rename_pair":
