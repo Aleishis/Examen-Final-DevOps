@@ -105,6 +105,10 @@ from resultados import resultados_bp  # noqa: E402
 
 app.register_blueprint(resultados_bp)
 
+from historial import historial_bp  # noqa: E402
+
+app.register_blueprint(historial_bp)
+
 
 if __name__ == "__main__":
     socketio.run(
