@@ -1,28 +1,139 @@
 {% extends "base.html" %}
 
-{% block title %}Inicio — Memorama PvP{% endblock %}
+{% block title %}.::MEMORAMAS PERRONES::. inicio{% endblock %}
+
+{# La barra de arriba solo se muestra si hay sesión iniciada #}
+{% block header %}
+  {% if session.get("usuario_id") %}{{ super() }}{% endif %}
+{% endblock %}
+
+{# El estilo navideño solo se carga para visitantes #}
+{% block head %}
+  {% if not session.get("usuario_id") %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <script>document.addEventListener("DOMContentLoaded", () => document.body.classList.add("auth-page"));</script>
+  {% endif %}
+{% endblock %}
 
 {% block content %}
-  {% with messages = get_flashed_messages() %}
-    {% if messages %}
-      {% for msg in messages %}
-        <div class="alert alert-info">{{ msg }}</div>
-      {% endfor %}
-    {% endif %}
-  {% endwith %}
-
   {% if not session.get("usuario_id") %}
-    <section class="home-hero">
-      <h1>Memorama PvP</h1>
-      <p>Encuentra más pares que tu rival. Inicia sesión o crea una cuenta para comenzar a jugar.</p>
-      <div class="home-actions">
-        <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Iniciar sesión</a>
-        <a class="btn btn-secondary" href="{{ url_for('auth.registro') }}">Registrarse</a>
+    <!-- ===== Portada para visitantes ===== -->
+    <div class="nieve" aria-hidden="true"></div>
+
+    <div class="escena">
+      <div class="portada">
+
+        <header class="portada-titulo">
+          <div class="focos" aria-hidden="true"></div>
+          <h1 class="glitter">MEMORAMAS PERRONES</h1>
+          <p class="lema2k">~*~ felices fiestas d parte del staff ~*~</p>
+        </header>
+
+        <div class="marquesina">
+          <span>★ Bienvenid@ a Memoramas Perrones ★ Reta a tus compas en tiempo real ★ Ahora con ranking e historial ★ Feliz Navidad xD ★</span>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+          {% for msg in messages %}
+            <div class="alerta2k info">{{ msg }}</div>
+          {% endfor %}
+        {% endwith %}
+
+        <div class="portada-cuerpo">
+
+          <!-- Izquierda -->
+          <aside class="col-izq">
+            <section class="caja-retro">
+              <h2>.::¿CÓMO SE JUEGA?::.</h2>
+              <div class="contenido">
+                <ol>
+                  <li>Crea tu cuenta (es gratis).</li>
+                  <li>Entra a una sala o crea la tuya.</li>
+                  <li>Voltea dos cartas por turno y encuentra más pares que tu rival.</li>
+                </ol>
+              </div>
+            </section>
+
+            <section class="caja-retro">
+              <h2>.::CATEGORÍAS DISPONIBLES::.</h2>
+              <div class="contenido">
+                <div class="categorias">
+                  <figure>
+                    <img src="{{ url_for('static', filename='images/creepypastas/Ben Drowned.png') }}" alt="">
+                    <figcaption>Creepypastas</figcaption>
+                  </figure>
+                  <figure>
+                    <img src="{{ url_for('static', filename='images/dragon ball/beerus.png') }}" alt="">
+                    <figcaption>Dragon Ball</figcaption>
+                  </figure>
+                  <figure>
+                    <img src="{{ url_for('static', filename='images/frutas/Banana.png') }}" alt="">
+                    <figcaption>Frutas</figcaption>
+                  </figure>
+                  <figure>
+                    <img src="{{ url_for('static', filename='images/paw patrol/chase.png') }}" alt="">
+                    <figcaption>Paw Patrol</figcaption>
+                  </figure>
+                  <figure>
+                    <img src="{{ url_for('static', filename='images/sanrio/angel 1.png') }}" alt="">
+                    <figcaption>Sanrio</figcaption>
+                  </figure>
+                  <figure>
+                    <img src="{{ url_for('static', filename='images/vocaloid/IA.png') }}" alt="">
+                    <figcaption>Vocaloid</figcaption>
+                  </figure>
+                </div>
+                <p class="y-mas">y más!!!</p>
+              </div>
+            </section>
+          </aside>
+
+          <!-- Centro -->
+          <img class="meme"
+               src="{{ url_for('static', filename='images/meme-inicio.jpg') }}"
+               alt="Meme: Encuentra más pares que tu rival. Inicia sesión o crea una cuenta para comenzar a jugar.">
+
+          <!-- Derecha -->
+          <aside class="col-der">
+            <section class="caja-retro caja-jugar">
+              <h2>.::¡A JUGAR!::.</h2>
+              <div class="contenido">
+                <a class="boton2k" href="{{ url_for('auth.login') }}">Iniciar sesión »</a>
+                <a class="registro" href="{{ url_for('auth.registro') }}">o Regístrate aquí</a>
+                <p class="nota">Es gratis y no necesitas descargar nada xD</p>
+              </div>
+            </section>
+
+            <section class="caja-retro">
+              <h2>.::NOVEDADES::.</h2>
+              <div class="contenido">
+                <div class="novedad"><span class="fecha">03/12</span> ¡Ya salió el ranking y el historial de partidas! (Gracias Yahir Omar)</div>
+                <div class="novedad"><span class="fecha">01/12</span> Llegó la edición navideña ❄</div>
+                <div class="novedad"><span class="fecha">28/11</span> Nuevas categorías: Sanrio y Vocaloid</div>
+              </div>
+            </section>
+          </aside>
+        </div>
       </div>
-    </section>
+
+      <div class="pie2k">
+        <p>Eres el visitante número <span class="contador">004269</span> · <span class="online">●</span> 6 personas en línea</p>
+        <p>Optimizado para Internet Explorer 6 a 1024x768 · © 2006 Memoramas Perrones ❄ Feliz Navidad y próspero año nuevo xD</p>
+      </div>
+    </div>
+
   {% else %}
+    <!-- ===== Con sesión iniciada (igual que antes) ===== -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="alert alert-info">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
     <section class="home-hero">
-      <h1>Memorama PvP</h1>
+      <h1>MEMORAMAS PERRONES</h1>
       <p>
         Hola, <strong>{{ session.get("username") }}</strong>
         <span class="badge {% if session.get('rol') == 'admin' %}badge-admin{% endif %}">

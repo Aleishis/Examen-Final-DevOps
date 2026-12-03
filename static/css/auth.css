@@ -172,3 +172,161 @@ body.auth-page {
   .glitter { font-size: 32px; }
   .focos { top: -60px; height: 120px; }
 }
+
+/* ================================================= */
+/* ===== Portada (página principal, visitante) ===== */
+/* ================================================= */
+.portada {
+  position: relative;
+  z-index: 1;
+  width: 1100px;
+  max-width: 96%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 60px 0 10px;
+}
+
+/* Cuadro del título */
+.portada-titulo {
+  position: relative;
+  width: 460px;
+  max-width: 100%;
+  padding: 24px 30px;
+  text-align: center;
+  border: 4px outset #7fa6d6;
+  background-color: #12336b;
+  background-image:
+    linear-gradient(45deg, #163c7a 25%, transparent 25%, transparent 75%, #163c7a 75%),
+    linear-gradient(45deg, #163c7a 25%, transparent 25%, transparent 75%, #163c7a 75%);
+  background-size: 4px 4px;
+  background-position: 0 0, 2px 2px;
+  box-shadow: 8px 8px 0 #021030;
+}
+.portada-titulo .focos {
+  top: -110px;
+  left: -220px;
+  right: -220px;
+  height: 220px;
+  z-index: -1;
+}
+
+/* ===== Marquesina (texto que corre) ===== */
+.marquesina {
+  width: 100%;
+  max-width: 700px;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 4px 0;
+  background: #021030;
+  color: #ffe066;
+  border: 3px inset #7fa6d6;
+  font: bold 12px "Courier New", monospace;
+}
+.marquesina span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: correr 18s linear infinite;
+}
+@keyframes correr {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
+
+/* ===== Tres columnas: izquierda | meme | derecha ===== */
+.portada-cuerpo {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 380px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.col-izq { grid-column: 1; }
+.col-der { grid-column: 3; }
+.col-izq, .col-der { display: flex; flex-direction: column; gap: 16px; }
+
+.meme {
+  grid-column: 2;
+  display: block;
+  width: 100%;
+  border: 4px outset #7fa6d6;
+  box-shadow: 8px 8px 0 #021030;
+}
+
+/* ===== Cajitas retro (mismo estilo que el login) ===== */
+.caja-retro {
+  background: #dfe8f3;
+  color: #0b1f44;
+  border: 4px outset #b9d4f0;
+  box-shadow: 4px 4px 0 #021030;
+  font: 11px Tahoma, Verdana, sans-serif;
+}
+.caja-retro h2 {
+  margin: 0;
+  padding: 5px 8px;
+  font: bold 11px Verdana, sans-serif;
+  letter-spacing: 1px;
+  color: #fff;
+  background: linear-gradient(180deg, #4fb0ff, #0058c8);
+  border-bottom: 2px solid #0b3d91;
+}
+.caja-retro .contenido { padding: 10px 12px; line-height: 1.6; }
+.caja-retro ol { margin: 0; padding-left: 18px; }
+.caja-retro li { margin-bottom: 6px; }
+
+/* Categorías */
+.categorias {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+.categorias figure { margin: 0; }
+.categorias img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #fff;
+  border: 2px inset #b9d4f0;
+}
+.categorias figcaption { font-size: 10px; margin-top: 2px; }
+.y-mas { margin: 8px 0 0; text-align: center; font-weight: bold; color: #0b3d91; }
+
+/* Caja "¡A jugar!" */
+.caja-jugar .contenido { text-align: center; }
+.caja-jugar .boton2k {
+  margin: 6px auto 10px;
+  padding: 10px 28px;
+  font-size: 14px;
+  text-decoration: none;
+  text-align: center;
+}
+.caja-jugar .registro { color: #0000cc; }
+.caja-jugar .nota { margin: 10px 0 0; color: #555; font-style: italic; }
+
+/* Novedades */
+.novedad { padding: 5px 0; border-bottom: 1px dotted #7fa6d6; }
+.novedad:last-child { border-bottom: none; }
+.novedad .fecha { color: #c7401d; font-weight: bold; }
+
+/* ===== Pie: contador falso ===== */
+.pie2k p { margin: 4px 0; }
+.contador {
+  display: inline-block;
+  padding: 1px 6px;
+  background: #000;
+  color: #ff2a2a;
+  font: bold 14px "Courier New", monospace;
+  letter-spacing: 3px;
+  border: 2px inset #808080;
+}
+.online { color: #7fff7f; }
+
+/* ===== Pantallas chicas: todo en una columna ===== */
+@media (max-width: 900px) {
+  .portada-cuerpo { grid-template-columns: 1fr; }
+  .col-izq, .meme, .col-der { grid-column: 1; }
+  .meme { max-width: 380px; justify-self: center; }
+  .portada-titulo .focos { left: -40px; right: -40px; top: -70px; height: 140px; }
+}

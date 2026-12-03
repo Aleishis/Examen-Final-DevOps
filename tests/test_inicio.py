@@ -21,7 +21,7 @@ def test_inicio_visitante_muestra_login_y_registro(client):
     html = resp.get_data(as_text=True)
 
     assert resp.status_code == 200
-    assert "Memorama PvP" in html
+    assert "MEMORAMAS PERRONES" in html
     assert 'href="/login"' in html
     assert 'href="/registro"' in html
     assert 'href="/salas"' not in html
